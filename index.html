@@ -170,6 +170,22 @@ section[role=tabpanel]{padding-top:14px}
 .label .price{font-size:21px;margin-top:2px}
 .fit{display:inline-flex;align-items:baseline;gap:4px;align-self:flex-start;margin-top:4px;background:var(--accent-soft);color:var(--accent);border-radius:3px;padding:2px 8px;font-size:12px;font-weight:700}
 .fit b{font-size:15px}
+.lowb{display:block;width:fit-content;margin-top:3px;font-size:11.5px;font-weight:800;color:var(--accent-ink);background:var(--accent);border-radius:3px;padding:1px 6px}
+.lowd{display:block;margin-top:2px;font-size:11.5px;color:var(--muted)}
+.irow .cmp-tg{margin-right:52px}
+.like-tg{position:absolute;bottom:10px;right:10px;width:34px;height:34px;border-radius:4px;border:1px solid var(--rule);background:var(--panel);color:var(--muted);font-size:17px;line-height:1;cursor:pointer;display:grid;place-items:center}
+@media (max-width:640px){.like-tg{bottom:8px;right:8px}}
+.like-tg[aria-pressed="true"],.btn.like-b[aria-pressed="true"]{color:var(--accent);border-color:var(--accent)}
+.likebar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:0 0 12px;padding:10px 14px;border:1px solid var(--accent);border-radius:6px;background:var(--accent-soft);font-size:13.5px}
+.likebar b{color:var(--accent)}
+.likebar button{margin-left:auto;border:0;border-radius:4px;background:var(--accent);color:var(--accent-ink);font-weight:700;padding:6px 12px;cursor:pointer}
+.hist{position:relative;margin-top:4px}
+.hist svg{display:block;width:100%;height:auto;touch-action:pan-y}
+.hist .ax{font-size:10px;fill:var(--muted)}
+.hist .tip{position:absolute;pointer-events:none;transform:translate(-50%,-100%);background:var(--bg);border:1px solid var(--rule);border-radius:4px;padding:4px 8px;font-size:12px;white-space:nowrap;color:var(--ink)}
+.hist-sum{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12.5px;color:var(--muted);margin-top:6px}
+.hist-sum b{color:var(--ink);font-variant-numeric:tabular-nums}
+.hist-note{font-size:12px;color:var(--muted);margin:4px 0 0}
 .facts{border-top:1px solid var(--line)}
 .facts .row{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-bottom:1px solid var(--line);font-size:13px}
 .facts .row>span:first-child{flex:none;white-space:nowrap;color:var(--muted)}
@@ -388,6 +404,7 @@ footer{margin-top:24px;font-size:12px;color:var(--muted)}
 
   <section id="view-all" role="tabpanel" aria-labelledby="tab-all">
     <button class="askbar" type="button" id="ask-go"><span class="ava" aria-hidden="true">헬</span><span><b>뭘 골라야 할지 모르겠다면?</b> 질문 몇 개에 답하면 헬과장이 골라드려요</span><span class="askgo">맞춤 추천 받기 ›</span></button>
+    <div class="likebar" id="likebar" hidden></div>
     <div class="cat-wrap">
       <aside class="side box filters">
         <div class="grp" id="f-cat"><span>종류</span></div>
@@ -450,6 +467,7 @@ footer{margin-top:24px;font-size:12px;color:var(--muted)}
 
 <script src="data.js"></script>
 <script src="imgs.js"></script>
+<script src="history.js"></script>
 <script id="app">
 (function(){
 document.getElementById('root').replaceChildren(document.getElementById('shell').content.cloneNode(true));
@@ -463,6 +481,75 @@ const $ = s => document.querySelector(s);
 const TRK = {};
 const track = (n, p={}) => { try{ gtag('event', n, p); if(window.clarity) clarity('event', n); }catch(e){} };
 const trackOnce = (n, p) => { if(!TRK[n]){ TRK[n] = 1; track(n, p); } };
+/* ---------- 가격 이력 · 최저가 · 찜 (2026-11-28) ----------
+   history.js = 쿠팡 순위 페이지를 하루 1번(오전) 읽은 판매가. null = 그날 50위 밖이거나 품절.
+   기록 7일 미만이면 배지 없음(새 상품이 모두 최저가로 보이는 것 방지). */
+const HIST = window.PP_HIST || {d:[], h:{}};
+const HD = HIST.d, HLAST = HD.length-1;
+const md = d => d ? d.slice(5).replace('-','/').replace(/^0/,'').replace('/0','/') : '';
+const LOWCACHE = new Map();
+function lowInfo(p){
+  if(LOWCACHE.has(p)) return LOWCACHE.get(p);
+  const a = HIST.h[p.pid] || [], vals = a.filter(v=>v!=null);
+  const low = vals.length ? Math.min(...vals) : null, today = HLAST>=0 ? a[HLAST] ?? null : null;
+  const high = vals.length ? Math.max(...vals) : null;
+  /* 기록 최저가 = 오늘이 기록 최저이면서, 기록 중에 5% 이상 비쌌던 날이 있음(가격이 늘 같은 상품은 제외) */
+  const o = {a, n:vals.length, low, high, today, enough: vals.length>=7,
+    isLow: vals.length>=7 && today!=null && today<=low && high>=low*1.05,
+    diff: today!=null && low ? (today-low)/low : null};
+  LOWCACHE.set(p, o); return o;
+}
+function lowTag(p){
+  const L = lowInfo(p); if(!L.enough || L.today==null) return '';
+  if(L.isLow) return `<span class="lowb">${md(HD[0])} 이후 기록 최저가</span>`;
+  return L.diff>=0.01 ? `<span class="lowd">기록 최저 ${won(L.low)}보다 ${Math.round(L.diff*100)}% 비쌈</span>` : '';
+}
+function histHTML(p){
+  const L = lowInfo(p);
+  const head = `<h4>가격 변동 <span class="rk">${md(HD[0])}~${md(HD[HLAST])} · 하루 1번 오전 기준</span></h4>`;
+  if(L.n<2) return head + `<p class="hist-note">아직 기록이 부족해요. 쿠팡 순위 50위 안에 있는 날만 가격이 쌓입니다.</p>`;
+  const W = Math.round(Math.max(300, Math.min(640, innerWidth-72))), H = 170, l = 46, r = 12, t = 14, b = 24;  /* 화면 너비에 맞춰 글자 크기 유지 */
+  const vals = L.a.filter(v=>v!=null), mn = Math.min(...vals), mx = Math.max(...vals);
+  const pad = Math.max((mx-mn)*0.15, mx*0.03), y0 = mn-pad, y1 = mx+pad;
+  const X = i => l + (HLAST ? i/HLAST : 0)*(W-l-r), Y = v => t + (1-(v-y0)/(y1-y0))*(H-t-b);
+  let path = '', pen = false;
+  L.a.forEach((v,i)=>{ if(v==null){ pen = false; return; } path += `${pen?'L':'M'}${X(i).toFixed(1)},${Y(v).toFixed(1)}`; pen = true; });
+  const dots = L.a.map((v,i)=>v==null?'':`<circle cx="${X(i).toFixed(1)}" cy="${Y(v).toFixed(1)}" r="${v===mn?4.5:2.5}" fill="${v===mn?'var(--accent)':'var(--panel)'}" stroke="var(--accent)" stroke-width="2"/>`).join('');
+  const grid = [mn, mx].map(v=>`<line x1="${l}" x2="${W-r}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}" stroke="var(--line)" stroke-dasharray="${v===mn?'0':'3 3'}"/><text class="ax" x="${l-6}" y="${(Y(v)+3).toFixed(1)}" text-anchor="end">${Math.round(v/100)/10}만</text>`).join('');
+  const xt = [0, Math.round(HLAST/2), HLAST].filter((v,i,s)=>s.indexOf(v)===i).map(i=>`<text class="ax" x="${X(i).toFixed(1)}" y="${H-6}" text-anchor="${i===0?'start':i===HLAST?'end':'middle'}">${md(HD[i])}</text>`).join('');
+  const lowDays = L.a.map((v,i)=>v===mn?md(HD[i]):null).filter(Boolean);
+  return head + `<div class="hist" data-hist="${p.r}" data-w="${W}"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(p.short)} 판매가 변동, 최저 ${won(mn)}, 최고 ${won(mx)}">${grid}${xt}<path d="${path}" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linejoin="round"/>${dots}<line class="xh" x1="0" x2="0" y1="${t}" y2="${H-b}" stroke="var(--muted)" visibility="hidden"/><rect x="${l}" y="0" width="${W-l-r}" height="${H}" fill="transparent"/></svg><div class="tip" hidden></div></div>
+    <div class="hist-sum"><span>오늘 <b>${L.today!=null?won(L.today):'기록 없음'}</b></span><span>기록 최저 <b>${won(mn)}</b> (${lowDays.slice(-2).join(', ')})</span><span>최고 <b>${won(mx)}</b></span><span>기록 ${L.n}일</span></div>
+    <p class="hist-note">끊긴 날은 순위 50위 밖이었거나 품절이었던 날이에요. 쿠팡 가격은 하루에도 바뀌니 구매 전 쿠팡에서 확인하세요.</p>`;
+}
+function histHover(e){
+  const box = e.target.closest('.hist'); if(!box) return;
+  const p = P.find(x=>x.r===+box.dataset.hist), L = lowInfo(p), svg = box.querySelector('svg'), m = svg.getScreenCTM(); if(!m) return;
+  const q = new DOMPoint(e.clientX, e.clientY).matrixTransform(m.inverse()), W = +box.dataset.w, l = 46, r = 12;
+  let i = Math.round((q.x-l)/(W-l-r)*HLAST); i = Math.max(0, Math.min(HLAST, i));
+  const x = l + (HLAST ? i/HLAST : 0)*(W-l-r), xh = svg.querySelector('.xh'), tip = box.querySelector('.tip');
+  xh.setAttribute('x1', x); xh.setAttribute('x2', x); xh.setAttribute('visibility', 'visible');
+  tip.hidden = false; tip.textContent = `${md(HD[i])} · ${L.a[i]!=null ? won(L.a[i]) : '기록 없음'}`;
+  tip.style.left = (x/W*100)+'%'; tip.style.top = '0px';
+}
+function histLeave(e){ const box = e.target.closest && e.target.closest('.hist'); if(!box) return; box.querySelector('.tip').hidden = true; box.querySelector('.xh').setAttribute('visibility','hidden'); }
+let LIKE = new Set();
+try{ const s = JSON.parse(localStorage.getItem('ppick-like')||'[]'); if(Array.isArray(s)) LIKE = new Set(s.map(String)); }catch(e){}
+const liked = p => !!p.pid && LIKE.has(p.pid);
+function likeBtn(p, cls){ const on = liked(p); return p.pid ? `<button class="${cls||'like-tg'}" type="button" data-like="${p.r}" aria-pressed="${on}" aria-label="${esc(p.short)} 찜${on?' 풀기':'하기'}">${on?'♥':'♡'}${cls?(on?' 찜함':' 찜하기'):''}</button>` : ''; }
+function toggleLike(r){
+  const p = P.find(x=>x.r===+r); if(!p || !p.pid) return;
+  if(LIKE.has(p.pid)) LIKE.delete(p.pid); else { LIKE.add(p.pid); if(typeof track==='function') track('like_add', {product_name:p.n, rank:p.r}); }
+  try{ localStorage.setItem('ppick-like', JSON.stringify([...LIKE])); }catch(e){}
+  document.querySelectorAll(`[data-like="${p.r}"]`).forEach(b=>{ const cls = b.classList.contains('like-tg') ? null : b.className; b.outerHTML = likeBtn(p, cls); });
+  likeBar(); if(F.flags.includes('like')) renderCatalog();
+}
+function likeBar(){
+  const bar = $('#likebar'); if(!bar) return;
+  const lk = P.filter(liked), low = lk.filter(p=>lowInfo(p).isLow);
+  bar.hidden = !low.length;
+  if(low.length) bar.innerHTML = `<span>♥ 찜한 ${lk.length}개 중 <b>${low.length}개</b>가 오늘(${md(HD[HLAST])} 오전) 기록 최저가예요.</span><button type="button" id="likebar-go">보기</button>`;
+}
 const won = v => v==null ? '확인 불가' : Math.round(v).toLocaleString('ko-KR')+'원';
 const pctS = v => v==null ? '확인 불가' : Math.round(v*100)+'%';
 const esc = s => String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -489,7 +576,7 @@ function thumb(p, badge, nohx){
 }
 const rateHTML = p => p.rating==null ? `<span class="rate">평점 없음 (${p.rev.toLocaleString('ko-KR')})</span>` : `<span class="rate"><span class="stars" style="--r:${p.rating/5*100}%" aria-label="평점 ${p.rating}">★★★★★</span>(${p.rev.toLocaleString('ko-KR')})</span>`;
 const scoopTxt = p => `1스쿱 단백질 ${p.sp!=null?p.sp+'g':'확인 불가'}`;  /* 1스쿱 = 1회 제공량 */
-const priceHTML = p => `<span class="price">${p.price==null?'가격 확인 불가':Math.round(p.price).toLocaleString('ko-KR')+'<small>원</small>'+(p.servings?`<span class="sv">${p.servings}회분${p.perServ!=null?`(회당 ${won(p.perServ)})`:''}</span>`:'')}</span><span class="unit"><span class="nw">${scoopTxt(p)}</span><wbr><span class="nw">(20g당 ${won(p.p20)})</span></span>`;
+const priceHTML = p => `<span class="price">${p.price==null?'가격 확인 불가':Math.round(p.price).toLocaleString('ko-KR')+'<small>원</small>'+(p.servings?`<span class="sv">${p.servings}회분${p.perServ!=null?`(회당 ${won(p.perServ)})`:''}</span>`:'')}</span><span class="unit"><span class="nw">${scoopTxt(p)}</span><wbr><span class="nw">(20g당 ${won(p.p20)})</span></span>${lowTag(p)}`;
 
 /* ---------- 아미노산·콜라겐 첨가 판정 (원재료 전체의 순서와 표기 %만 사용) ---------- */
 function topItems(s){
@@ -957,7 +1044,7 @@ function itemRow(p, lead, note){
     ${rateHTML(p)}
     <span class="spec"><i>단백질 함량</i> ${pctS(p.pct)} · <i>맛있어요</i> ${p.taste==null?'—':pctS(p.taste)}</span>
     ${tagsHTML(p)}${note?`<span class="why1">${note}</span>`:''}
-  </button>${cmpBtn(p,'cmp-tg')}</div>`;
+  </button>${likeBtn(p)}${cmpBtn(p,'cmp-tg')}</div>`;
 }
 function summaryHTML(pool, w, moved){
   const WHY = {
@@ -1084,7 +1171,8 @@ function srcGroup(p){
 P.forEach(p=>{ p.srcG = srcGroup(p); });
 const srcF = p => p.srcG;
 const SRCS = [['all','전체']].concat(SRC_ORDER.filter(s=>P.some(p=>p.srcG===s)).map(s=>[s,s]));
-const FLAGS = [['nomilk','우유 없음 (알레르기 고려)'],['nosoy','대두 없음 (알레르기 고려)'],['lacfree','락토프리 표기'],['cert','제3자 인증'],['noadd','첨가 경고 없음'],['main99','주원료 99% 이상'],['nosweet','인공감미료 없음'],['lowsugar','저당·저지방 (당류 1g·지방 2g 이하)']];
+const FLAGS = [['nomilk','우유 없음 (알레르기 고려)'],['nosoy','대두 없음 (알레르기 고려)'],['lacfree','락토프리 표기'],['cert','제3자 인증'],['noadd','첨가 경고 없음'],['main99','주원료 99% 이상'],['nosweet','인공감미료 없음'],['lowsugar','저당·저지방 (당류 1g·지방 2g 이하)'],['low','오늘 기록 최저가'],['like','♥ 찜한 상품']];
+EXTF.low = p=>lowInfo(p).isLow; EXTF.like = p=>liked(p);
 function chipGroup(id, list, cur, multi){
   const g = $(id); const lab = g.querySelector('span').outerHTML;
   g.innerHTML = lab + list.map(([v,l])=>`<button class="chip" type="button" id="f-${id.slice(3)}-${esc(v)}" data-v="${esc(v)}" aria-pressed="${multi?cur.includes(v):cur===v}">${esc(l)}</button>`).join('');
@@ -1205,7 +1293,8 @@ function openDetail(r){
         <div class="sub">${esc(p.mk)} · ${p.origin} · 쿠팡 랭킹 ${p.r}위 · 리뷰 ${p.rev.toLocaleString('ko-KR')}개 · 평점 ${p.rating??'—'}</div>
         ${rateHTML(p)}${priceHTML(p)}
         ${tagsHTML(p)}
-        <div class="acts">${buyUrl(p)?`<a class="btn pri" href="${esc(buyUrl(p))}" target="_blank" rel="${buyRel(p)}">쿠팡에서 보기</a>`:''}${cmpBtn(p,'btn cmp-b')}</div></div></div>
+        <div class="acts">${buyUrl(p)?`<a class="btn pri" href="${esc(buyUrl(p))}" target="_blank" rel="${buyRel(p)}">쿠팡에서 보기</a>`:''}${cmpBtn(p,'btn cmp-b')}${likeBtn(p,'btn like-b')}</div></div></div>
+    ${histHTML(p)}
     <h4>한눈에 보기</h4>${hexSVG(p)}<p class="cov">${HEXNOTE}</p>
     <h4>영양·가격</h4>
     <div class="facts">
@@ -1248,6 +1337,8 @@ function openDetail(r){
 document.addEventListener('click', e=>{
   const a = e.target.closest('a[href]'), bp = a && P.find(x=>buyUrl(x)===a.getAttribute('href'));
   if(bp) track('coupang_click', {product_name:bp.n, rank:bp.r, affiliate:bp.aff?'yes':'no', place:a.closest('#detail')?'detail':a.closest('#cmp')?'compare':a.closest('#results')?'recommend':a.closest('#catalog')?'catalog':'other'});
+  const lk = e.target.closest('[data-like]'); if(lk){ toggleLike(lk.dataset.like); return; }
+  if(e.target.closest('#likebar-go')){ F.flags = ['like','low']; if(typeof track==='function') track('likebar_open'); renderCatalog(); showTab('all'); return; }
   const t = e.target.closest('[data-cmp]'); if(t){ toggleCmp(t.dataset.cmp); return; }
   const b = e.target.closest('[data-detail]'); if(b){ openDetail(b.dataset.detail); return; }
   if(e.target.closest('#d-close') || e.target===$('#detail')) $('#detail').close();
@@ -1306,7 +1397,8 @@ addEventListener('pointermove', e=>{ if(HXDRAG==null) return; const r = hxFromEv
 addEventListener('pointerup', ()=>{ HXDRAG = null; });
 addEventListener('pointercancel', ()=>{ HXDRAG = null; });
 
-update(); renderCatalog(); refreshCmp();
+$('#sheet').addEventListener('pointermove', histHover); $('#sheet').addEventListener('pointerleave', histLeave, true);
+update(); renderCatalog(); refreshCmp(); likeBar();
 })();
 </script>
 
