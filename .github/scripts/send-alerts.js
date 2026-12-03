@@ -49,9 +49,9 @@ console.log(`${md(H.d[last])} 새 기록 최저가: ${Object.keys(lows).length}�
       if (!hit.length) hit = Object.keys(lows).slice(0, 1);
       if (!hit.length) msg = {title: '헬과장 시험 알림', body: `오늘은 새 기록 최저가 상품이 없어 시험 문구로 보냅니다. 찜 ${s.likes.length}개`, url: SITE, tag: 'test'};
     } else hit = s.likes.filter(pid => lows[pid]);
-    /* 알림 문구: '간단 이름 최저가 갱신' (CHOI 2026-12-04) */
-    if (!msg && hit.length === 1) { const x = lows[hit[0]]; msg = {title: `${x.name} 최저가 갱신`, body: won(x.price), url: SITE + '?low=1'}; }
-    else if (!msg && hit.length > 1) msg = {title: `${lows[hit[0]].name} 외 ${hit.length - 1}개 최저가 갱신`, body: hit.slice(0, 3).map(p => `${lows[p].name} ${won(lows[p].price)}`).join(', '), url: SITE + '?low=1'};
+    /* 알림 문구: '[최저가 갱신] 간단 이름' — 최저가 갱신이 맨 앞 (CHOI 2026-12-04) */
+    if (!msg && hit.length === 1) { const x = lows[hit[0]]; msg = {title: `[최저가 갱신] ${x.name}`, body: won(x.price), url: SITE + '?low=1'}; }
+    else if (!msg && hit.length > 1) msg = {title: `[최저가 갱신] ${lows[hit[0]].name} 외 ${hit.length - 1}개`, body: hit.slice(0, 3).map(p => `${lows[p].name} ${won(lows[p].price)}`).join(', '), url: SITE + '?low=1'};
     if (!msg) continue;
     try { await webpush.sendNotification(s.sub, JSON.stringify(msg), {TTL: 60 * 60 * 20}); sent++; }
     catch (e) { if (e.statusCode === 404 || e.statusCode === 410) gone.push(s.id); else console.log('발송 실패', s.id, e.statusCode || e.message); }
