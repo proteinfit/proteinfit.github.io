@@ -185,6 +185,8 @@ section[role=tabpanel]{padding-top:14px}
 .hist-sum b{color:var(--ink);font-variant-numeric:tabular-nums}
 .hist-note{font-size:12px;color:var(--muted);margin:4px 0 0}
 .likebar.inv{border-style:dashed}
+.likepush{margin:0 0 10px;text-align:right}
+.likepush .ftlink{font-size:13px}
 .ftlink{background:none;border:0;padding:0;color:var(--accent);text-decoration:underline;cursor:pointer;font-size:12px}
 #pushdlg{max-width:min(480px,calc(100vw - 24px))}
 #pushdlg h2{margin:0 0 8px;font-size:18px}
@@ -512,7 +514,7 @@ footer{margin-top:24px;font-size:12px;color:var(--muted)}
   </section>
 
   <section id="view-like" role="tabpanel" aria-labelledby="tab-like" hidden>
-    <div class="likebar" id="likepush" hidden></div>
+    <p class="likepush" id="likepush" hidden><button class="ftlink" type="button" id="push-open3">🔔 최저가 알림 설정</button></p>
     <div class="list" id="likelist"></div>
   </section>
 
@@ -738,17 +740,10 @@ function renderLike(){
 function likeBar(){
   const bar = $('#likebar'); if(!bar) return;
   const lk = P.filter(liked), low = lk.filter(p=>lowInfo(p).isLow);
-  pushBar(lk);
+  bar.classList.toggle('inv', !low.length);
+  if(!low.length && PUSH_OK && !PST.on){ bar.hidden = false; bar.innerHTML = lk.length ? `<span>🔔 찜한 ${lk.length}개가 기록 최저가로 내려가면 알림으로 알려드릴까요?</span><button type="button" id="push-open">알림 켜기</button>` : `<span>🔔 상품의 ♡를 눌러 찜하면, 기록 최저가로 내려갈 때 알림으로 알려드려요.</span><button type="button" id="push-open">알림 켜기</button>`; return; }
   bar.hidden = !low.length;
-  if(low.length) bar.innerHTML = `<span>♥ 찜한 ${lk.length}개 중 <b>${low.length}개</b>가 오늘(${md(HD[HLAST])} 오전) 기록 최저가예요.</span><button type="button" id="likebar-go">보기</button>`;
-}
-/* 최저가 알림 설정: 찜 탭 맨 위 (CHOI 2026-12-04) */
-function pushBar(lk){
-  const b = $('#likepush'); if(!b) return;
-  b.hidden = !PUSH_OK; if(!PUSH_OK) return;
-  b.classList.toggle('inv', !PST.on);
-  b.innerHTML = PST.on ? `<span>🔔 최저가 알림이 켜져 있어요. 찜한 상품이 기록 최저가로 내려가면 알려드려요.</span><button type="button" id="push-open">알림 설정</button>`
-    : `<span>🔔 ${lk.length ? `찜한 ${lk.length}개가` : '찜한 상품이'} 기록 최저가로 내려가면 알림으로 알려드릴까요?</span><button type="button" id="push-open">알림 켜기</button>`;
+  if(low.length) bar.innerHTML = `<span>♥ 찜한 ${lk.length}개 중 <b>${low.length}개</b>가 오늘(${md(HD[HLAST])} 오전) 기록 최저가예요.</span><button type="button" id="likebar-go">보기</button>${PUSH_OK && !PST.on ? '<button type="button" id="push-open">🔔 알림 켜기</button>' : ''}`;
 }
 const won = v => v==null ? '확인 불가' : Math.round(v).toLocaleString('ko-KR')+'원';
 const pctS = v => v==null ? '확인 불가' : Math.round(v*100)+'%';
@@ -1592,7 +1587,7 @@ function openDetail(r){
 document.addEventListener('click', e=>{
   const a = e.target.closest('a[href]'), bp = a && P.find(x=>buyUrl(x)===a.getAttribute('href'));
   if(bp) track('coupang_click', {product_name:bp.n, rank:bp.r, affiliate:bp.aff?'yes':'no', place:a.closest('#detail')?'detail':a.closest('#cmp')?'compare':a.closest('#results')?'recommend':a.closest('#catalog')?'catalog':'other', from:a.classList.contains('go')?'card':'button'});
-  if(e.target.closest('#push-open,#push-open2')){ openPush(); return; }
+  if(e.target.closest('#push-open,#push-open2,#push-open3')){ openPush(); return; }
   if(e.target.closest('#push-x') || e.target===$('#pushdlg')){ $('#pushdlg').close(); return; }
   if(e.target.closest('#push-on')){ pushOn(); return; }
   if(e.target.closest('#home-add')){ homeAdd(); return; }
@@ -1665,7 +1660,7 @@ addEventListener('pointerup', ()=>{ HXDRAG = null; });
 addEventListener('pointercancel', ()=>{ HXDRAG = null; });
 
 $('#sheet').addEventListener('pointermove', histHover); $('#sheet').addEventListener('pointerleave', histLeave, true);
-if(PUSH_OK){ navigator.serviceWorker.register('sw.js').catch(()=>{}); $('#ft-push').hidden = false; }
+if(PUSH_OK){ navigator.serviceWorker.register('sw.js').catch(()=>{}); $('#ft-push').hidden = false; $('#likepush').hidden = false; }
 if(new URLSearchParams(location.search).get('low')==='1') F.flags = ['like','low'];
 update(); renderCatalog(); refreshCmp(); likeBar(); renderLike();
 /* 홈 화면 앱(아이폰 등)은 다시 열어도 예전 화면을 그대로 보여 줌 → 화면으로 돌아올 때 새로 배포됐는지 확인해서 바뀌었으면 새로 불러옴 (2026-12-04) */
