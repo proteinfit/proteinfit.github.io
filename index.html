@@ -442,6 +442,7 @@ footer{margin-top:24px;font-size:12px;color:var(--muted)}
     <div class="in"><div class="tabs" role="tablist">
       <button class="tab" role="tab" id="tab-all" aria-selected="true" aria-controls="view-all">전체 비교</button>
       <button class="tab" role="tab" id="tab-rec" aria-selected="false" aria-controls="view-rec">맞춤 추천</button>
+      <button class="tab" role="tab" id="tab-like" aria-selected="false" aria-controls="view-like">♥ 찜 <span class="n-like"></span></button>
     </div></div>
   </header>
 
@@ -491,6 +492,10 @@ footer{margin-top:24px;font-size:12px;color:var(--muted)}
       <div class="chat box" id="quiz" aria-live="polite"></div>
       <div id="results"></div>
     </div>
+  </section>
+
+  <section id="view-like" role="tabpanel" aria-labelledby="tab-like" hidden>
+    <div class="list" id="likelist"></div>
   </section>
 
   <details class="method box" id="method">
@@ -617,7 +622,14 @@ function toggleLike(r){
   if(LIKE.has(p.pid)) LIKE.delete(p.pid); else { LIKE.add(p.pid); if(typeof track==='function') track('like_add', {product_name:p.n, rank:p.r}); }
   try{ localStorage.setItem('ppick-like', JSON.stringify([...LIKE])); }catch(e){}
   document.querySelectorAll(`[data-like="${p.r}"]`).forEach(b=>{ const cls = b.classList.contains('like-tg') ? null : b.className; b.outerHTML = likeBtn(p, cls); });
-  likeBar(); if(F.flags.includes('like')) renderCatalog();
+  likeBar(); renderLike(); if(F.flags.includes('like')) renderCatalog();
+}
+/* 찜 탭: 찜한 상품만 (이 브라우저에 저장된 찜 목록, 쿠팡 랭킹순) */
+function renderLike(){
+  const lk = P.filter(liked);
+  document.querySelectorAll('.n-like').forEach(e=>e.textContent = lk.length || '');
+  const box = $('#likelist'); if(!box) return;
+  box.innerHTML = lk.length ? lk.map(p=>itemRow(p, p.r)).join('') : `<div class="empty">아직 찜한 제품이 없어요. 상품 카드의 ♡를 누르면 여기에 모여요. 찜 목록은 지금 쓰는 브라우저에만 저장돼요.</div>`;
 }
 function likeBar(){
   const bar = $('#likebar'); if(!bar) return;
@@ -1477,14 +1489,14 @@ document.addEventListener('click', e=>{
 
 /* ---------- tabs ---------- */
 function showTab(id){
-  const rec = id!=='all';
-  $('#tab-rec').setAttribute('aria-selected', rec); $('#tab-all').setAttribute('aria-selected', !rec);
-  $('#view-rec').hidden = !rec; $('#view-all').hidden = rec; fabUpdate();
+  ['all','rec','like'].forEach(t=>{ $('#tab-'+t).setAttribute('aria-selected', t===id); $('#view-'+t).hidden = t!==id; });
+  fabUpdate();
 }
 $('#tab-rec').addEventListener('click', ()=>{ track('tab_view', {tab:'rec'}); showTab('rec'); });
 $('#tab-all').addEventListener('click', ()=>{ track('tab_view', {tab:'all'}); showTab('all'); });
+$('#tab-like').addEventListener('click', ()=>{ track('tab_view', {tab:'like'}); showTab('like'); });
 $('#ask-go').addEventListener('click', ()=>{ track('tab_view', {tab:'rec', from:'ask'}); showTab('rec'); scrollTo({top:0}); });
-if(location.hash==='#rec') showTab('rec');
+if(location.hash==='#rec') showTab('rec'); else if(location.hash==='#like') showTab('like');
 addEventListener('load', ()=>{  /* 원본 사진(imgs.js, 약 1.4MB)은 화면이 다 뜬 뒤 받아서 저화질 사진과 바꿈 */
   const s = document.createElement('script'); s.src = 'imgs.js';
   s.onload = ()=>{ IMGS = window.PP_IMGS || {}; document.querySelectorAll('img[data-full]').forEach(i=>{ const u = IMGS[i.dataset.full]; if(u){ i.src = u; i.removeAttribute('data-full'); } }); };
@@ -1533,7 +1545,7 @@ addEventListener('pointerup', ()=>{ HXDRAG = null; });
 addEventListener('pointercancel', ()=>{ HXDRAG = null; });
 
 $('#sheet').addEventListener('pointermove', histHover); $('#sheet').addEventListener('pointerleave', histLeave, true);
-update(); renderCatalog(); refreshCmp(); likeBar();
+update(); renderCatalog(); refreshCmp(); likeBar(); renderLike();
 })();
 </script>
 
