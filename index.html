@@ -195,6 +195,11 @@ section[role=tabpanel]{padding-top:14px}
 #pushdlg .ph{display:block;width:100%;margin:6px 0 2px;padding:9px 11px;border:1px solid var(--rule);border-radius:4px;background:var(--bg);font-size:15px}
 #pushdlg .st{min-height:1.4em;font-size:13px;color:var(--accent);margin:8px 0}
 #pushdlg .acts .btn{flex:1}
+#pushdlg .home{border:1px solid var(--accent);border-radius:6px;padding:10px 12px;margin-bottom:10px;font-size:13px}
+#pushdlg .home b{color:var(--accent)}
+#pushdlg .home .btn,#pushdlg .ios .btn{display:block;width:100%;margin-top:8px}
+#pushdlg .home ol{margin:6px 0 0;padding-left:20px;line-height:1.7}
+#pushdlg .home .shr{display:inline-block;vertical-align:-3px;width:16px;height:16px;border:1px solid currentColor;border-radius:3px;padding:1px}
 .facts{border-top:1px solid var(--line)}
 .facts .row{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-bottom:1px solid var(--line);font-size:13px}
 .facts .row>span:first-child{flex:none;white-space:nowrap;color:var(--muted)}
@@ -632,6 +637,36 @@ const PUSH = {api:'https://script.google.com/macros/s/AKfycbxK2qcbdGLtyJp2ThxUoH
 const PUSH_OK = location.hostname==='proteinfit.github.io' && /^https:/.test(PUSH.api) && 'serviceWorker' in navigator;
 const IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1);
 const STANDALONE = matchMedia('(display-mode: standalone)').matches || navigator.standalone===true;
+/* 홈 화면에 추가 (CHOI 2026-12-04): 안드로이드 크롬·삼성 인터넷은 버튼 한 번으로 설치, 아이폰은 자동 추가가 막혀 있어 단계별 안내, 카카오톡 등 앱 안 화면은 외부 브라우저로 열기 */
+const UA = navigator.userAgent, KAKAO = /KAKAOTALK/i.test(UA), ANDROID = /Android/i.test(UA);
+const INAPP = KAKAO || /NAVER\(inapp|Instagram|FBAN|FBAV|FB_IAB|Line\/|DaumApps|everytimeApp|BAND\/|; wv\)/i.test(UA);
+let INSTALL = null;
+addEventListener('beforeinstallprompt', e=>{ e.preventDefault(); INSTALL = e; if($('#pushdlg').open) openPush(); });
+addEventListener('appinstalled', ()=>{ INSTALL = null; if(typeof track==='function') track('home_installed'); });
+const SHARE_ICON = '<svg class="shr" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1v9M5 4l3-3 3 3M3 7v7h10V7" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>';
+function homeHTML(){
+  if(STANDALONE) return '';
+  if(INAPP) return `<div class="ios">지금은 ${KAKAO?'카카오톡':'앱'} 안의 화면이라 알림을 켤 수 없어요. ${IOS?'사파리로':'크롬으로'} 열어서 알림을 켜 주세요.<button class="btn pri" type="button" id="open-ext">${IOS && !KAKAO ? '주소 복사하기' : IOS?'사파리로 열기':'크롬으로 열기'}</button></div>`;
+  if(IOS) return `<div class="home"><b>📲 아이폰은 홈 화면에 추가해야 알림을 받을 수 있어요</b> (iOS 16.4 이상)<ol>
+    <li>${/CriOS|EdgiOS/.test(UA) ? '주소창 오른쪽' : '화면 아래(또는 주소창 옆)'}의 공유 버튼 ${SHARE_ICON} 누르기 · 안 보이면 <b>···</b> 버튼을 먼저 눌러 주세요</li>
+    <li>메뉴를 위로 올려 <b>‘홈 화면에 추가’</b> 누르기</li>
+    <li>‘웹 앱으로 열기’가 켜진 채로 오른쪽 위 <b>‘추가’</b></li>
+    <li>홈 화면의 <b>헬과장</b> 아이콘으로 열고 이 창에서 ‘알림 켜기’</li></ol></div>`;
+  if(INSTALL) return `<div class="home"><b>📲 홈 화면에 헬과장 앱 추가</b><br>아이콘을 눌러 바로 열 수 있어요. 알림은 지금 이 화면에서도 켤 수 있어요.<button class="btn" type="button" id="home-add">홈 화면에 추가</button></div>`;
+  return '';
+}
+async function homeAdd(){
+  if(!INSTALL) return; const e = INSTALL; INSTALL = null; e.prompt();
+  try{ const c = await e.userChoice; if(typeof track==='function') track('home_prompt', {outcome:c.outcome}); }catch(err){}
+  openPush();
+}
+function openExt(){
+  const url = location.href.split('#')[0];
+  if(KAKAO){ location.href = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(url); return; }
+  if(ANDROID){ location.href = 'intent://' + url.replace(/^https?:\/\//,'') + '#Intent;scheme=https;package=com.android.chrome;end'; return; }
+  const done = () => pushMsg('주소를 복사했어요. 사파리를 열고 주소창에 붙여 넣어 주세요.');
+  if(navigator.clipboard) navigator.clipboard.writeText(url).then(done, ()=>pushMsg('주소: ' + url)); else pushMsg('주소: ' + url);
+}
 let PST = {on:false, phone:'', cPhone:false, cAd:false};
 try{ Object.assign(PST, JSON.parse(localStorage.getItem('ppick-push')||'{}')); }catch(e){}
 const savePST = () => { try{ localStorage.setItem('ppick-push', JSON.stringify(PST)); }catch(e){} };
@@ -647,7 +682,7 @@ function pushHTML(msg){
   return `<button class="close" type="button" id="push-x" aria-label="닫기">×</button><h2 id="push-t">🔔 찜한 상품 최저가 알림</h2>
     <p>찜한 상품이 ${md(HD[0])} 이후 <b>기록 최저가</b>로 내려가면 휴대폰·PC 알림으로 알려드려요. 가격은 하루 1번(오전) 확인해서 보통 낮 12시~1시쯤 알림이 가요.</p>
     <p>지금 찜한 상품: <b>${P.filter(liked).length}개</b>${LIKE.size?'':' (상품의 ♡를 눌러 찜해 주세요)'}</p>
-    ${IOS && !STANDALONE ? `<div class="ios">아이폰은 사파리 아래 <b>공유 버튼 → ‘홈 화면에 추가’</b>를 한 뒤, 홈 화면의 헬과장 아이콘으로 열어서 알림을 켜 주세요. (iOS 16.4 이상)</div>` : !canPush ? `<div class="ios">이 브라우저는 알림을 지원하지 않아요. 크롬·사파리·삼성 인터넷 최신 버전에서 열어 주세요.</div>` : ''}
+    ${homeHTML() || (!canPush ? `<div class="ios">이 브라우저는 알림을 지원하지 않아요. 크롬·사파리·삼성 인터넷 최신 버전에서 열어 주세요.</div>` : '')}
     <input class="ph" id="push-phone" type="tel" inputmode="numeric" autocomplete="tel" placeholder="전화번호 (선택, 예: 01012345678)" value="${esc(PST.phone)}">
     <label class="ck"><input type="checkbox" id="push-cp" ${PST.cPhone?'checked':''}><span>[선택] 전화번호 수집·이용 동의 — 목적: 앞으로 문자 알림 제공 / 항목: 전화번호 / 보관: 알림을 끄면 즉시 삭제. 동의하지 않아도 알림은 받을 수 있어요.</span></label>
     <label class="ck"><input type="checkbox" id="push-ca" ${PST.cAd?'checked':''}><span>[선택] 광고성 정보(할인·이벤트) 문자 수신 동의</span></label>
@@ -664,7 +699,8 @@ function readForm(){
 }
 function pushMsg(t){ const st = $('#push-st'); st.textContent = t; st.scrollIntoView({block:'nearest'}); }
 async function pushOn(){
-  if(IOS && !STANDALONE){ pushMsg('아이폰은 이 화면에선 알림을 켤 수 없어요. 사파리 아래 공유 버튼(□↑) → ‘홈 화면에 추가’ → 홈 화면의 헬과장 아이콘으로 열고 다시 눌러 주세요.'); return; }
+  if(INAPP){ pushMsg('앱 안의 화면에서는 알림을 켤 수 없어요. 위의 버튼으로 다른 브라우저에서 열어 주세요.'); return; }
+  if(IOS && !STANDALONE){ pushMsg('아이폰은 이 화면에선 알림을 켤 수 없어요. 위 안내대로 홈 화면에 추가한 뒤, 홈 화면의 헬과장 아이콘으로 열어 다시 눌러 주세요.'); const h = $('#pushdlg .home'); if(h) h.scrollIntoView({block:'nearest'}); return; }
   if(!('PushManager' in window && 'Notification' in window)){ pushMsg('이 브라우저는 알림을 지원하지 않아요. 카카오톡·네이버·인스타 앱 안에서 열었다면 오른쪽 위 메뉴 → ‘다른 브라우저로 열기’(크롬·삼성 인터넷)로 열어 주세요.'); return; }
   if(!readForm()) return;
   pushMsg('브라우저가 알림 허용을 물어보면 ‘허용’을 눌러 주세요…');
@@ -1559,6 +1595,8 @@ document.addEventListener('click', e=>{
   if(e.target.closest('#push-open,#push-open2')){ openPush(); return; }
   if(e.target.closest('#push-x') || e.target===$('#pushdlg')){ $('#pushdlg').close(); return; }
   if(e.target.closest('#push-on')){ pushOn(); return; }
+  if(e.target.closest('#home-add')){ homeAdd(); return; }
+  if(e.target.closest('#open-ext')){ openExt(); return; }
   if(e.target.closest('#push-off')){ pushOff(); return; }
   if(e.target.closest('#push-save')){ if(readForm()){ savePST(); pushSync(); openPush('저장했어요.'); } return; }
   const lk = e.target.closest('[data-like]'); if(lk){ toggleLike(lk.dataset.like); return; }
