@@ -249,6 +249,8 @@ footer span{display:block;margin-bottom:4px}
 .th-low .lowb.drop{background:var(--panel);box-shadow:none;border-top:1px solid var(--accent)}
 .th-src{position:absolute;right:6px;top:6px;font-size:11px;font-weight:700;background:rgb(0 0 0 / .6);color:#fff;padding:1px 6px;border-radius:2px;max-width:calc(100% - 50px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .th-cat~.th-src{top:28px}
+.th-flv{position:absolute;right:6px;top:28px;font-size:11px;font-weight:700;background:rgb(0 0 0 / .6);color:#fff;padding:1px 6px;border-radius:2px;max-width:calc(100% - 12px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.th-cat~.th-flv{top:50px}
 .item .unit .sc{color:var(--ink);font-weight:700}
 .item .unit .pg{color:var(--good);font-weight:800}
 .item .rate{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -1128,8 +1130,14 @@ function cardTags(p){
     : p.cert3 ? ['good', p.cert] : p.lacfree==='있음' ? ['good','락토프리 표기'] : p.milk==='없음' ? ['good','우유 없음'] : null;
   return x ? `<div class="tags"><span class="tag ${x[0]}">${esc(x[1])}</span></div>` : '';  /* 주원료는 사진 안 라벨로 */
 }
+/* 사진 안 맛 라벨: 한글 맛 이름(괄호·'맛' 뺌), 영어만 있으면 맛 분류, 표기 없으면 생략 */
+function flavLab(p){
+  const t = (p.flavText||'').replace(/\s*\([^)]*\)/g,'').replace(/맛$/,'').trim();
+  if (!t || t==='표기 없음') return '';
+  return /[가-힣]/.test(t) ? t : (p.flav[0]||'');
+}
 function itemRow(p, lead, note){
-  const lw = lowTag(p, true), th = thumb(p, lead).replace(/<\/span>$/, `<span class="th-src">${esc(p.srcG)}</span>${lw?`<span class="th-low">${lw}</span>`:''}</span>`);  /* 사진 안: 주원료 라벨(오른쪽 위), 최저가 배지(아래 꽉 차게) */
+  const lw = lowTag(p, true), fl = flavLab(p), th = thumb(p, lead).replace(/<\/span>$/, `<span class="th-src">${esc(p.srcG)}</span>${fl?`<span class="th-flv">${esc(fl)}</span>`:''}${lw?`<span class="th-low">${lw}</span>`:''}</span>`);  /* 사진 안: 주원료·맛 라벨(오른쪽 위), 최저가 배지(아래 꽉 차게) */
   const u = buyUrl(p), head = `${th}
     <span class="t">${esc(p.short)}</span>`;
   return `<div class="irow">${u?`<a class="item go" href="${esc(u)}" target="_blank" rel="${buyRel(p)}" title="쿠팡에서 보기">${head}</a>`:''}<button class="item${u?' info':''}" type="button" data-detail="${p.r}">
