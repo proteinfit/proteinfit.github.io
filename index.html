@@ -176,6 +176,7 @@ section[role=tabpanel]{padding-top:14px}
 .likebar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:0 0 12px;padding:10px 14px;border:1px solid var(--accent);border-radius:6px;background:var(--accent-soft);font-size:13.5px}
 .likebar b{color:var(--accent)}
 .likebar button{margin-left:auto;border:0;border-radius:4px;background:var(--accent);color:var(--accent-ink);font-weight:700;padding:6px 12px;cursor:pointer}
+.likebar button+button{margin-left:0}
 .hist{position:relative;margin-top:4px}
 .hist svg{display:block;width:100%;height:auto;touch-action:pan-y}
 .hist .ax{font-size:10px;fill:var(--muted)}
@@ -685,9 +686,9 @@ function likeBar(){
   const bar = $('#likebar'); if(!bar) return;
   const lk = P.filter(liked), low = lk.filter(p=>lowInfo(p).isLow);
   bar.classList.toggle('inv', !low.length);
-  if(!low.length && PUSH_OK && !PST.on && lk.length){ bar.hidden = false; bar.innerHTML = `<span>🔔 찜한 ${lk.length}개가 기록 최저가로 내려가면 알림으로 알려드릴까요?</span><button type="button" id="push-open">알림 켜기</button>`; return; }
+  if(!low.length && PUSH_OK && !PST.on){ bar.hidden = false; bar.innerHTML = lk.length ? `<span>🔔 찜한 ${lk.length}개가 기록 최저가로 내려가면 알림으로 알려드릴까요?</span><button type="button" id="push-open">알림 켜기</button>` : `<span>🔔 상품의 ♡를 눌러 찜하면, 기록 최저가로 내려갈 때 알림으로 알려드려요.</span><button type="button" id="push-open">알림 켜기</button>`; return; }
   bar.hidden = !low.length;
-  if(low.length) bar.innerHTML = `<span>♥ 찜한 ${lk.length}개 중 <b>${low.length}개</b>가 오늘(${md(HD[HLAST])} 오전) 기록 최저가예요.</span><button type="button" id="likebar-go">보기</button>`;
+  if(low.length) bar.innerHTML = `<span>♥ 찜한 ${lk.length}개 중 <b>${low.length}개</b>가 오늘(${md(HD[HLAST])} 오전) 기록 최저가예요.</span><button type="button" id="likebar-go">보기</button>${PUSH_OK && !PST.on ? '<button type="button" id="push-open">🔔 알림 켜기</button>' : ''}`;
 }
 const won = v => v==null ? '확인 불가' : Math.round(v).toLocaleString('ko-KR')+'원';
 const pctS = v => v==null ? '확인 불가' : Math.round(v*100)+'%';
