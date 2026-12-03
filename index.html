@@ -238,6 +238,8 @@ footer span{display:block;margin-bottom:4px}
 .item.go{flex:none;padding-bottom:0;color:inherit;text-decoration:none}
 @media (hover:hover){.item.go:hover .t{text-decoration:underline}}
 .item.info{padding-top:2px}
+.item .star1{color:var(--star)}
+.item .rate{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .item .more-d{font-size:12px;color:var(--muted);margin-top:2px}
 .lowb.near{background:var(--accent-soft);color:var(--accent)}
 .lowb.drop{background:none;color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
@@ -554,12 +556,13 @@ function lowInfo(p){
     diff: today!=null && low ? (today-low)/low : null};
   LOWCACHE.set(p, o); return o;
 }
-function lowTag(p){
+function lowTag(p, one){
   const L = lowInfo(p); if(!L.enough || L.today==null) return '';
   const out = [];
   if(L.isLow) out.push(`<span class="lowb">${md(HD[0])} 이후 기록 최저가</span>`);
   else if(L.diff!=null && L.diff<=0.03 && L.high>=L.low*1.05) out.push(`<span class="lowb near">기록 최저가 근접</span>`);  /* 기록 최저보다 3% 이내 */
   const w = weekDrop(L); if(w) out.push(`<span class="lowb drop">${w.days}일 전보다 ${won(w.d)}↓</span>`);
+  if(one) return out[0] || '';  /* 목록 카드: 가장 중요한 배지 하나만 */
   if(!out.length && L.diff>=0.01) out.push(`<span class="lowd">기록 최저 ${won(L.low)}보다 ${Math.round(L.diff*100)}% 비쌈</span>`);
   return out.join('');
 }
@@ -1107,16 +1110,22 @@ function card(x,i){
     </div>
   </article>`;
 }
+/* 목록 카드 태그 (2026-12-03 단순화): 주원료 + 가장 중요한 것 하나(경고 먼저, 없으면 좋은 점). 나머지는 상세창 */
+function cardTags(p){
+  const x = p.mix ? ['warn','제품명 과장'] : p.addWarn.length ? ['warn', ADDN[p.addWarn[0]]+' 첨가'] : p.nopost ? ['note','영양정보 미게시']
+    : p.cert3 ? ['good', p.cert] : p.lacfree==='있음' ? ['good','락토프리 표기'] : p.milk==='없음' ? ['good','우유 없음'] : null;
+  return `<div class="tags"><span class="tag">주원료 ${esc(p.srcG)}</span>${x?`<span class="tag ${x[0]}">${esc(x[1])}</span>`:''}</div>`;
+}
 function itemRow(p, lead, note){
   const u = buyUrl(p), head = `${thumb(p, lead)}
     <span class="t">${esc(p.short)}</span>`;
   return `<div class="irow">${u?`<a class="item go" href="${esc(u)}" target="_blank" rel="${buyRel(p)}" title="쿠팡에서 보기">${head}</a>`:''}<button class="item${u?' info':''}" type="button" data-detail="${p.r}">
     ${u?'':head}
-    ${priceHTML(p)}
-    ${rateHTML(p)}
-    <span class="spec"><i>단백질 함량</i> ${pctS(p.pct)} · <i>맛있어요</i> ${p.taste==null?'—':pctS(p.taste)}</span>
-    ${tagsHTML(p)}${note?`<span class="why1">${note}</span>`:''}
-    <span class="more-d">상세·가격 변동 보기 ›</span>
+    <span class="price">${p.price==null?'가격 확인 불가':Math.round(p.price).toLocaleString('ko-KR')+'<small>원</small>'}</span>
+    <span class="unit">단백질 20g당 ${won(p.p20)}</span>${lowTag(p, true)}
+    <span class="rate">${p.rating==null?'평점 없음 ':`<b class="star1">★</b>${p.rating} `}(${p.rev.toLocaleString('ko-KR')})${p.taste!=null?` · 맛 ${pctS(p.taste)}`:''}</span>
+    ${cardTags(p)}${note?`<span class="why1">${note}</span>`:''}
+    <span class="more-d">자세히 ›</span>
   </button>${likeBtn(p)}${cmpBtn(p,'cmp-tg')}</div>`;
 }
 function summaryHTML(pool, w, moved){
