@@ -44,6 +44,7 @@ header.top{background:linear-gradient(180deg,#161210,#110E0C);border-bottom:1px 
 .sbar{flex:1 1 380px;min-width:0;display:flex;border:2px solid var(--accent);border-radius:4px;background:var(--panel);height:46px}
 .search{flex:1;min-width:0;border:0;background:none;padding:0 14px;font-size:15px}
 .search:focus{outline:none}
+#view-all>.sbar{margin-bottom:16px}
 .sbtn{flex:none;width:52px;border:0;background:none;cursor:pointer;color:var(--accent);display:grid;place-items:center}
 .sbtn svg{width:24px;height:24px}
 .tabs{display:flex;gap:8px;overflow-x:auto;padding-top:2px}
@@ -383,12 +384,6 @@ footer{margin-top:24px;font-size:12px;color:var(--muted)}
       <div class="stamp"><span id="st-col"></span><span id="st-q"></span><span id="cov-stamp"></span></div>
     </div></div>
     <h1 class="hero"><span>헬과장</span></h1>
-    <div class="in gnb">
-      <form class="sbar" id="sbar" role="search">
-        <input class="search" id="q-search" type="search" placeholder="상품명·브랜드·원료 검색 (예: WPI, 옵티멈, 완두)" aria-label="제품 검색">
-        <button class="sbtn" type="submit" aria-label="검색"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg></button>
-      </form>
-    </div>
     <div class="in"><div class="tabs" role="tablist">
       <button class="tab" role="tab" id="tab-all" aria-selected="true" aria-controls="view-all">전체 <span class="n-all">100</span>개 비교</button>
       <button class="tab" role="tab" id="tab-rec" aria-selected="false" aria-controls="view-rec">맞춤 추천 <span class="tab-badge">초보 추천</span></button>
@@ -404,6 +399,10 @@ footer{margin-top:24px;font-size:12px;color:var(--muted)}
 
   <section id="view-all" role="tabpanel" aria-labelledby="tab-all">
     <button class="askbar" type="button" id="ask-go"><span class="ava" aria-hidden="true">헬</span><span><b>뭘 골라야 할지 모르겠다면?</b> 질문 몇 개에 답하면 헬과장이 골라드려요</span><span class="askgo">맞춤 추천 받기 ›</span></button>
+    <form class="sbar" id="sbar" role="search">
+      <input class="search" id="q-search" type="search" placeholder="상품명·브랜드·원료 검색 (예: WPI, 옵티멈, 완두)" aria-label="제품 검색">
+      <button class="sbtn" type="submit" aria-label="검색"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg></button>
+    </form>
     <div class="likebar" id="likebar" hidden></div>
     <div class="cat-wrap">
       <aside class="side box filters">
