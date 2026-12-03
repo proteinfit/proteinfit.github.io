@@ -1122,8 +1122,8 @@ function itemRow(p, lead, note){
     <span class="t">${esc(p.short)}</span>`;
   return `<div class="irow">${u?`<a class="item go" href="${esc(u)}" target="_blank" rel="${buyRel(p)}" title="쿠팡에서 보기">${head}</a>`:''}<button class="item${u?' info':''}" type="button" data-detail="${p.r}">
     ${u?'':head}
-    <span class="price">${p.price==null?'가격 확인 불가':Math.round(p.price).toLocaleString('ko-KR')+'<small>원</small>'}</span>
-    <span class="unit">${p.perServ!=null||p.sp!=null?`<span class="nw">1스쿱 <b class="sc">${p.perServ!=null?won(p.perServ):'가격 확인 불가'}</b> ·</span> <span class="nw">단백질 <b class="sc">${p.sp!=null?p.sp+'g':'확인 불가'}</b></span>`:'1스쿱 정보 확인 불가'}</span>${lowTag(p, true)}
+    <span class="price">${p.price==null?'가격 확인 불가':Math.round(p.price).toLocaleString('ko-KR')+'<small>원</small>'+(p.servings?`<span class="sv">${p.servings}회분</span>`:'')}</span>
+    <span class="unit">${p.perServ!=null||p.sp!=null?`<span class="nw">1회 <b class="sc">${p.perServ!=null?won(p.perServ):'가격 확인 불가'}</b></span> <span class="nw">단백질 <b class="sc">${p.sp!=null?p.sp+'g':'확인 불가'}</b></span>`:'1회 정보 확인 불가'}</span>${lowTag(p, true)}
     <span class="rate">${p.rating==null?'평점 없음 ':`<b class="star1">★</b>${p.rating} `}(${p.rev.toLocaleString('ko-KR')})${p.taste!=null?` · 맛 ${pctS(p.taste)}`:''}</span>
     ${cardTags(p)}${note?`<span class="why1">${note}</span>`:''}
     <span class="more-d">자세히 ›</span>
