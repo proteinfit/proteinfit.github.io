@@ -507,6 +507,7 @@ footer{margin-top:24px;font-size:12px;color:var(--muted)}
   </section>
 
   <section id="view-like" role="tabpanel" aria-labelledby="tab-like" hidden>
+    <div class="likebar" id="likepush" hidden></div>
     <div class="list" id="likelist"></div>
   </section>
 
@@ -701,10 +702,17 @@ function renderLike(){
 function likeBar(){
   const bar = $('#likebar'); if(!bar) return;
   const lk = P.filter(liked), low = lk.filter(p=>lowInfo(p).isLow);
-  bar.classList.toggle('inv', !low.length);
-  if(!low.length && PUSH_OK && !PST.on){ bar.hidden = false; bar.innerHTML = lk.length ? `<span>🔔 찜한 ${lk.length}개가 기록 최저가로 내려가면 알림으로 알려드릴까요?</span><button type="button" id="push-open">알림 켜기</button>` : `<span>🔔 상품의 ♡를 눌러 찜하면, 기록 최저가로 내려갈 때 알림으로 알려드려요.</span><button type="button" id="push-open">알림 켜기</button>`; return; }
+  pushBar(lk);
   bar.hidden = !low.length;
-  if(low.length) bar.innerHTML = `<span>♥ 찜한 ${lk.length}개 중 <b>${low.length}개</b>가 오늘(${md(HD[HLAST])} 오전) 기록 최저가예요.</span><button type="button" id="likebar-go">보기</button>${PUSH_OK && !PST.on ? '<button type="button" id="push-open">🔔 알림 켜기</button>' : ''}`;
+  if(low.length) bar.innerHTML = `<span>♥ 찜한 ${lk.length}개 중 <b>${low.length}개</b>가 오늘(${md(HD[HLAST])} 오전) 기록 최저가예요.</span><button type="button" id="likebar-go">보기</button>`;
+}
+/* 최저가 알림 설정: 찜 탭 맨 위 (CHOI 2026-12-04) */
+function pushBar(lk){
+  const b = $('#likepush'); if(!b) return;
+  b.hidden = !PUSH_OK; if(!PUSH_OK) return;
+  b.classList.toggle('inv', !PST.on);
+  b.innerHTML = PST.on ? `<span>🔔 최저가 알림이 켜져 있어요. 찜한 상품이 기록 최저가로 내려가면 알려드려요.</span><button type="button" id="push-open">알림 설정</button>`
+    : `<span>🔔 ${lk.length ? `찜한 ${lk.length}개가` : '찜한 상품이'} 기록 최저가로 내려가면 알림으로 알려드릴까요?</span><button type="button" id="push-open">알림 켜기</button>`;
 }
 const won = v => v==null ? '확인 불가' : Math.round(v).toLocaleString('ko-KR')+'원';
 const pctS = v => v==null ? '확인 불가' : Math.round(v*100)+'%';
