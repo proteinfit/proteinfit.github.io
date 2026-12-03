@@ -15,6 +15,16 @@ const H = ctx.window.PP_HIST, P = ctx.window.PP_DATA.products, last = H.d.length
 const won = v => Math.round(v).toLocaleString('ko-KR') + '원';
 const md = d => d.slice(5).replace('-', '/').replace(/^0/, '').replace('/0', '/');
 const shortName = n => n.replace(/,\s*\d+(\.\d+)?\s*(kg|g|개|포|Pou\w*).*$/i, '').replace(/,\s*1개.*$/, '').trim();
+/* 알림용 간단 이름: 브랜드+제품명 앞부분만 (용량·맛·'단백질 보충제' 같은 말 앞에서 끊음, 대략 14자) */
+const FLV = /(맛|초코|초콜릿|쵸코|바닐라|딸기|쿠키|커피|말차|녹차|곡물|미숫|흑임자|밀크|라떼|바나나|망고|레몬|무맛|코코아|chocolate|vanilla|cookie|strawberry|unflavored)/i;
+const simpleName = n => {
+  const w = shortName(n).replace(/\[[^\]]*\]|\([^)]*\)/g, ' ').split(/\s+/).filter(Boolean), out = [];
+  for (const t of w) {
+    if (/\d/.test(t) || FLV.test(t) || /^(단백질|보충제|헬스보충제|단백질보충제|프로틴파우더|파우더|쉐이크|단백질쉐이크|대용량)$/.test(t)) { if (out.length >= 2) break; continue; }
+    out.push(t); if (out.join(' ').length >= 14) break;
+  }
+  return out.join(' ') || shortName(n).slice(0, 16);
+};
 
 const lows = {};
 for (const p of P) {
@@ -22,7 +32,7 @@ for (const p of P) {
   const a = H.h[pid] || [], vals = a.filter(v => v != null), t = a[last];
   if (vals.length < 7 || t == null) continue;
   const low = Math.min(...vals), high = Math.max(...vals), prev = a.slice(0, last).filter(v => v != null).pop();
-  if (t <= low && high >= low * 1.05 && prev != null && t < prev) lows[pid] = {name: shortName(p.n), price: t, prev};
+  if (t <= low && high >= low * 1.05 && prev != null && t < prev) lows[pid] = {name: simpleName(p.n), price: t, prev};
 }
 console.log(`${md(H.d[last])} 새 기록 최저가: ${Object.keys(lows).length}개`, Object.values(lows).map(x => x.name).join(' / '));
 
@@ -39,8 +49,9 @@ console.log(`${md(H.d[last])} 새 기록 최저가: ${Object.keys(lows).length}�
       if (!hit.length) hit = Object.keys(lows).slice(0, 1);
       if (!hit.length) msg = {title: '헬과장 시험 알림', body: `오늘은 새 기록 최저가 상품이 없어 시험 문구로 보냅니다. 찜 ${s.likes.length}개`, url: SITE, tag: 'test'};
     } else hit = s.likes.filter(pid => lows[pid]);
-    if (!msg && hit.length === 1) { const x = lows[hit[0]]; msg = {title: `♥ 기록 최저가: ${x.name}`, body: `${won(x.price)} (전 기록 ${won(x.prev)}) · ${md(H.d[last])} 오전 기준`, url: SITE + '?low=1'}; }
-    else if (!msg && hit.length > 1) msg = {title: `♥ 찜한 상품 ${hit.length}개가 기록 최저가`, body: hit.slice(0, 3).map(p => lows[p].name).join(', ') + ` · ${md(H.d[last])} 오전 기준`, url: SITE + '?low=1'};
+    /* 알림 문구: '간단 이름 최저가 갱신' (CHOI 2026-12-04) */
+    if (!msg && hit.length === 1) { const x = lows[hit[0]]; msg = {title: `${x.name} 최저가 갱신`, body: won(x.price), url: SITE + '?low=1'}; }
+    else if (!msg && hit.length > 1) msg = {title: `${lows[hit[0]].name} 외 ${hit.length - 1}개 최저가 갱신`, body: hit.slice(0, 3).map(p => `${lows[p].name} ${won(lows[p].price)}`).join(', '), url: SITE + '?low=1'};
     if (!msg) continue;
     try { await webpush.sendNotification(s.sub, JSON.stringify(msg), {TTL: 60 * 60 * 20}); sent++; }
     catch (e) { if (e.statusCode === 404 || e.statusCode === 410) gone.push(s.id); else console.log('발송 실패', s.id, e.statusCode || e.message); }
