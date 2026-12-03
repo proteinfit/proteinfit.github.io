@@ -647,25 +647,29 @@ function pushHTML(msg){
     <label class="ck"><input type="checkbox" id="push-ca" ${PST.cAd?'checked':''}><span>[선택] 광고성 정보(할인·이벤트) 문자 수신 동의</span></label>
     <p><a class="ftlink" href="privacy.html" target="_blank" rel="noopener">개인정보처리방침 보기</a></p>
     <div class="st" id="push-st" aria-live="polite">${msg||''}</div>
-    <div class="acts">${PST.on?`<button class="btn pri" type="button" id="push-save">저장</button><button class="btn" type="button" id="push-off">알림 끄기</button>`:`<button class="btn pri" type="button" id="push-on" ${canPush && !(IOS && !STANDALONE)?'':'disabled'}>알림 켜기</button>`}</div>`;
+    <div class="acts">${PST.on?`<button class="btn pri" type="button" id="push-save">저장</button><button class="btn" type="button" id="push-off">알림 끄기</button>`:`<button class="btn pri" type="button" id="push-on">알림 켜기</button>`}</div>`;
 }
 function openPush(msg){ $('#push-sheet').innerHTML = pushHTML(msg); const d = $('#pushdlg'); if(!d.open) d.showModal(); }
 function readForm(){
   const ph = ($('#push-phone').value||'').replace(/[^0-9]/g,''), cp = $('#push-cp').checked;
-  if(cp && !/^01[016789]\d{7,8}$/.test(ph)) { $('#push-st').textContent = '전화번호를 확인해 주세요 (예: 01012345678).'; return false; }
-  if(!cp && ph) { $('#push-st').textContent = '전화번호를 저장하려면 수집·이용 동의에 체크해 주세요. 동의하지 않으려면 번호를 지워 주세요.'; return false; }
+  if(cp && !/^01[016789]\d{7,8}$/.test(ph)) { pushMsg('전화번호를 확인해 주세요 (예: 01012345678).'); return false; }
+  if(!cp && ph) { pushMsg('전화번호를 저장하려면 수집·이용 동의에 체크해 주세요. 동의하지 않으려면 번호를 지워 주세요.'); return false; }
   PST.phone = cp ? ph : ''; PST.cPhone = cp; PST.cAd = cp && $('#push-ca').checked; return true;
 }
+function pushMsg(t){ const st = $('#push-st'); st.textContent = t; st.scrollIntoView({block:'nearest'}); }
 async function pushOn(){
+  if(IOS && !STANDALONE){ pushMsg('아이폰은 이 화면에선 알림을 켤 수 없어요. 사파리 아래 공유 버튼(□↑) → ‘홈 화면에 추가’ → 홈 화면의 헬과장 아이콘으로 열고 다시 눌러 주세요.'); return; }
+  if(!('PushManager' in window && 'Notification' in window)){ pushMsg('이 브라우저는 알림을 지원하지 않아요. 카카오톡·네이버·인스타 앱 안에서 열었다면 오른쪽 위 메뉴 → ‘다른 브라우저로 열기’(크롬·삼성 인터넷)로 열어 주세요.'); return; }
   if(!readForm()) return;
-  $('#push-st').textContent = '브라우저가 알림 허용을 물어보면 ‘허용’을 눌러 주세요…';
+  pushMsg('브라우저가 알림 허용을 물어보면 ‘허용’을 눌러 주세요…');
   try{
-    if(await Notification.requestPermission() !== 'granted'){ $('#push-st').textContent = '알림이 차단돼 있어요. 브라우저 설정에서 이 사이트 알림을 허용해 주세요.'; return; }
-    const reg = await navigator.serviceWorker.ready;
+    if(await Notification.requestPermission() !== 'granted'){ pushMsg('알림이 차단돼 있어요. 주소창 왼쪽 자물쇠(또는 브라우저 설정 → 사이트 설정 → 알림)에서 이 사이트 알림을 허용한 뒤 다시 눌러 주세요.'); return; }
+    pushMsg('알림을 켜는 중이에요…');
+    await navigator.serviceWorker.register('sw.js'); const reg = await navigator.serviceWorker.ready;
     const s = (await reg.pushManager.getSubscription()) || await reg.pushManager.subscribe({userVisibleOnly:true, applicationServerKey:b64u(PUSH.key)});
     await pushPost('subscribe', s.toJSON()); PST.on = true; savePST(); if(typeof track==='function') track('push_on', {phone:PST.cPhone?'yes':'no'});
     openPush('알림을 켰어요. 찜한 상품이 기록 최저가가 되면 알려드릴게요.'); likeBar();
-  }catch(e){ $('#push-st').textContent = '알림을 켜지 못했어요. 잠시 뒤 다시 시도해 주세요.'; }
+  }catch(e){ pushMsg('알림을 켜지 못했어요 ('+(e&&e.name||'오류')+'). 잠시 뒤 다시 시도해 주세요.'); }
 }
 async function pushOff(){
   try{ const s = await curSub(); if(s){ await pushPost('unsubscribe', s.toJSON()); await s.unsubscribe(); } }catch(e){}
