@@ -307,15 +307,21 @@ thead .rk.na{display:block;font-size:11px;color:var(--muted);font-weight:400;mar
 .side .grp > span{font-size:14px;font-weight:800;margin-bottom:4px}
 .side .chip{border:0;background:none;padding:5px 0 5px 24px;min-height:32px;position:relative;font-size:13px;border-radius:0}
 .side .chip::before{box-sizing:border-box;content:"";position:absolute;left:0;top:50%;width:15px;height:15px;transform:translateY(-50%);border:1px solid var(--rule);border-radius:50%;background:var(--panel)}
-.side #f-flag .chip::before{border-radius:3px}
+.side .grp.multi .chip::before{border-radius:3px}
+.side .chip.sub{padding-left:40px;font-size:12.5px}
+.side .chip.sub::before{left:16px}
 .side .chip[aria-pressed="true"]{background:none;color:var(--accent);font-weight:700}
 .side .chip[aria-pressed="true"]::before{border:5px solid var(--accent)}
-.side #f-flag .chip[aria-pressed="true"]::before{border:0;background:var(--accent);content:"✓";color:var(--accent-ink);font-size:11px;line-height:15px;text-align:center;font-weight:800}
+.side .grp.multi .chip[aria-pressed="true"]::before{border:0;background:var(--accent);content:"✓";color:var(--accent-ink);font-size:11px;line-height:15px;text-align:center;font-weight:800}
 .sortbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 16px;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:4px 14px;margin-bottom:10px}
 .sorts{display:flex;flex-wrap:wrap;align-items:center}
 .sort{background:none;border:0;padding:8px 0;font-size:13px;color:var(--muted);cursor:pointer;min-height:36px}
 .sort+.sort::before{content:"";display:inline-block;width:1px;height:11px;background:var(--rule);margin:0 10px;vertical-align:-1px}
 .sort[aria-pressed="true"]{color:var(--accent);font-weight:800}
+.sorts:not(.open) .sort.more-s:not([aria-pressed="true"]){display:none}
+.sort.sort-more{color:var(--ink)}
+/* 모바일 필터: [필터] 버튼 + 빠른 칩, 누르면 아래에서 올라오는 창 (2026-12-03) */
+.mbar,.fs-head,.fs-foot,.fback{display:none}
 .count{font-size:13px;color:var(--muted)}
 @media (max-width:640px){
   .util .in>span:first-child{display:none}
@@ -329,12 +335,26 @@ thead .rk.na{display:block;font-size:11px;color:var(--muted);font-weight:400;mar
 }
 @media (max-width:880px){
   .cat-wrap{grid-template-columns:minmax(0,1fr);gap:10px}
-  .side{padding:2px 12px}
-  .side .grp{flex-direction:row;flex-wrap:nowrap;overflow-x:auto;align-items:center;gap:6px;padding:8px 0}
-  .side .grp > span{flex:none;font-size:12.5px;margin:0 4px 0 0;color:var(--muted)}
-  .side .chip{flex:none;border:1px solid var(--rule);border-radius:999px;padding:5px 12px;white-space:nowrap}
+  .mbar{display:flex;gap:6px;overflow-x:auto;margin-bottom:10px;scrollbar-width:none}
+  .mbar .chip,.fbtn{flex:none;border-radius:999px;padding:0 14px;min-height:40px;white-space:nowrap}
+  .fbtn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--accent);background:var(--panel);color:var(--accent);font-weight:800;cursor:pointer}
+  .fbtn b{min-width:20px;height:20px;border-radius:10px;background:var(--accent);color:var(--accent-ink);font-size:12px;display:grid;place-items:center;padding:0 5px}
+  .fbtn b:empty{display:none}
+  .side{display:none}
+  body.fopen{overflow:hidden}
+  body.fopen .side{display:block;position:fixed;left:0;right:0;bottom:0;z-index:41;max-height:82dvh;overflow:auto;border-radius:14px 14px 0 0;padding:0 16px;border:0;border-top:1px solid var(--rule)}
+  body.fopen .fback{display:block;position:fixed;inset:0;z-index:40;background:rgb(0 0 0 / .55)}
+  .fs-head{display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:1;background:var(--panel);padding:14px 0 10px;border-bottom:1px solid var(--line);font-size:16px}
+  .fs-head button{border:1px solid var(--line);background:var(--panel);border-radius:50%;width:36px;height:36px;font-size:18px;cursor:pointer}
+  .fs-foot{display:flex;gap:8px;position:sticky;bottom:0;background:var(--panel);padding:10px 0 calc(12px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line)}
+  .fs-foot .btn{min-height:48px;font-size:15px}
+  .fs-foot .btn.pri{flex:1}
+  .side .grp{flex-direction:row;flex-wrap:wrap;gap:8px;padding:14px 0}
+  .side .grp > span{flex-basis:100%;font-size:13.5px;margin:0}
+  .side .chip,.side .chip.sub{flex:none;border:1px solid var(--rule);border-radius:999px;padding:0 14px;min-height:40px;white-space:nowrap}
+  .side .chip.sub{font-size:13px;border-style:dashed}
   .side .chip::before{display:none}
-  .side .chip[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent)}
+  .side .chip[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent);border-style:solid}
 }
 
 /* 상세 창 */
@@ -414,22 +434,30 @@ footer{margin-top:24px;font-size:12px;color:var(--muted)}
       <button class="sbtn" type="submit" aria-label="검색"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg></button>
     </form>
     <div class="likebar" id="likebar" hidden></div>
+    <div class="mbar filters" id="f-quick"><button class="fbtn" type="button" id="f-open" aria-haspopup="dialog">필터 <b id="f-n"></b></button></div>
+    <div class="fback" id="fback"></div>
     <div class="cat-wrap">
-      <aside class="side box filters">
+      <aside class="side box filters" id="fsheet" aria-label="필터">
+        <div class="fs-head"><b>필터</b><button type="button" id="f-close" aria-label="필터 닫기">×</button></div>
         <div class="grp" id="f-cat"><span>종류</span></div>
-        <div class="grp" id="f-src"><span>주원료</span></div>
-        <div class="grp" id="f-flag"><span>조건</span></div>
+        <div class="grp" id="f-src"><span>원료</span></div>
+        <div class="grp multi" id="f-body"><span>내 몸에 맞게</span></div>
+        <div class="grp multi" id="f-ing"><span>성분</span></div>
+        <div class="grp multi" id="f-trust"><span>믿을 수 있는</span></div>
+        <div class="grp multi" id="f-price"><span>가격 · 찜</span></div>
+        <div class="fs-foot"><button class="btn" type="button" id="f-reset">초기화</button><button class="btn pri" type="button" id="f-done">보기</button></div>
       </aside>
       <div>
         <div class="sortbar">
           <div class="sorts" id="q-sort" role="group" aria-label="정렬">
             <button class="sort" type="button" data-sort="r" aria-pressed="true">쿠팡 랭킹순</button>
             <button class="sort" type="button" data-sort="p20" aria-pressed="false">20g당 낮은가격순</button>
-            <button class="sort" type="button" data-sort="scoop" aria-pressed="false">1스쿱당 낮은가격순</button>
-            <button class="sort" type="button" data-sort="price" aria-pressed="false">판매가 낮은순</button>
             <button class="sort" type="button" data-sort="pct" aria-pressed="false">단백질 함량 높은순</button>
             <button class="sort" type="button" data-sort="taste" aria-pressed="false">맛있어요순</button>
-            <button class="sort" type="button" data-sort="q" aria-pressed="false">품질 신뢰도순</button>
+            <button class="sort more-s" type="button" data-sort="scoop" aria-pressed="false">1스쿱당 낮은가격순</button>
+            <button class="sort more-s" type="button" data-sort="price" aria-pressed="false">판매가 낮은순</button>
+            <button class="sort more-s" type="button" data-sort="q" aria-pressed="false">품질 신뢰도순</button>
+            <button class="sort sort-more" type="button" id="sort-more" aria-expanded="false">더보기 ▾</button>
           </div>
           <div class="count" id="cat-count"></div>
         </div>
@@ -1199,20 +1227,41 @@ function srcGroup(p){
 P.forEach(p=>{ p.srcG = srcGroup(p); });
 const srcF = p => p.srcG;
 const SRCS = [['all','전체']].concat(SRC_ORDER.filter(s=>P.some(p=>p.srcG===s)).map(s=>[s,s]));
+/* 원료 대분류 (2026-12-03 필터 재기획): 먼저 동물성·식물성·복합을 고르고, 고른 묶음 안의 세부 원료를 펼쳐 고름 */
+const SRC_BIG = {'동물성':['유청(WPI)','유청(WPC)','우유단백','카제인','산양유'], '식물성':['대두','완두·현미 등'], '복합':['복합(대두)','복합(WPC)','복합(WPI)','복합(MPC)']};
+const bigOf = g => Object.keys(SRC_BIG).find(k=>SRC_BIG[k].includes(g)) || g;
+const srcMatch = p => F.src==='all' || srcF(p)===F.src || (SRC_BIG[F.src] && bigOf(srcF(p))===F.src);
+SRCS.push(...Object.keys(SRC_BIG).map(k=>[k,k]));  /* '조건 풀면' 안내 이름용 */
 const FLAGS = [['nomilk','우유 없음 (알레르기 고려)'],['nosoy','대두 없음 (알레르기 고려)'],['lacfree','락토프리 표기'],['cert','제3자 인증'],['noadd','첨가 경고 없음'],['main99','주원료 99% 이상'],['nosweet','인공감미료 없음'],['lowsugar','저당·저지방 (당류 1g·지방 2g 이하)'],['low','오늘 기록 최저가'],['like','♥ 찜한 상품']];
 EXTF.low = p=>lowInfo(p).isLow; EXTF.like = p=>liked(p);
+const FGROUPS = {'#f-body':['nomilk','nosoy','lacfree'], '#f-ing':['lowsugar','nosweet','main99'], '#f-trust':['cert','noadd'], '#f-price':['low','like']};
+const FSHORT = {nomilk:'우유 없음', nosoy:'대두 없음', lacfree:'락토프리 표기', lowsugar:'저당·저지방', nosweet:'인공감미료 없음', main99:'주원료 99% 이상', cert:'제3자 인증', noadd:'첨가 경고 없음', low:'오늘 기록 최저가', like:'♥ 찜한 상품'};
+const QUICK = ['low','lowsugar','nomilk'];  /* 모바일에서 많이 눌린 조건 (GA4·Clarity 12/03) */
 function chipGroup(id, list, cur, multi){
   const g = $(id); const lab = g.querySelector('span').outerHTML;
-  g.innerHTML = lab + list.map(([v,l])=>`<button class="chip" type="button" id="f-${id.slice(3)}-${esc(v)}" data-v="${esc(v)}" aria-pressed="${multi?cur.includes(v):cur===v}">${esc(l)}</button>`).join('');
+  g.innerHTML = lab + list.map(([v,l,c])=>`<button class="chip${c?' '+c:''}" type="button" id="f-${id.slice(3)}-${esc(v)}" data-v="${esc(v)}" aria-pressed="${multi?cur.includes(v):cur===v}">${esc(l)}</button>`).join('');
 }
+function renderFilters(n){
+  chipGroup('#f-cat', CATS, F.cat);
+  const big = SRC_BIG[F.src] ? F.src : bigOf(F.src), have = s=>P.some(p=>p.srcG===s);
+  const srcList = [['all','전체']];
+  Object.keys(SRC_BIG).forEach(k=>{ srcList.push([k, k, F.src!==k&&big===k?'on':'']); if(big===k) SRC_BIG[k].filter(have).forEach(s=>srcList.push([s, s, 'sub'])); });
+  if(have('기타')) srcList.push(['기타','기타 (원료 정보 없음)']);
+  chipGroup('#f-src', srcList, F.src);
+  $('#f-src').querySelectorAll('.chip.on').forEach(b=>b.setAttribute('aria-pressed','true'));  /* 세부 원료를 고르면 대분류도 켜진 것으로 보임 */
+  Object.entries(FGROUPS).forEach(([id,ks])=>chipGroup(id, ks.map(k=>[k,FSHORT[k]]), F.flags, true));
+  $('#f-quick').innerHTML = $('#f-quick').firstElementChild.outerHTML + QUICK.map(k=>`<button class="chip" type="button" data-v="${k}" aria-pressed="${F.flags.includes(k)}">${FSHORT[k]}</button>`).join('');
+  const k = (F.cat!=='all') + (F.src!=='all') + F.flags.length;
+  $('#f-n').textContent = k || ''; $('#f-done').textContent = `${n}개 보기`;
+}
+function fsheet(open){ document.body.classList.toggle('fopen', open); if(open) track('filter_open'); }
 let CONDS = [];
 function renderCatalog(){
-  chipGroup('#f-cat', CATS, F.cat); chipGroup('#f-src', SRCS, F.src); chipGroup('#f-flag', FLAGS, F.flags, true);
   const q = F.q.trim().toLowerCase(), lab = (L,v)=>(L.find(x=>x[0]===v)||[,v])[1];
   const FL_T = {nomilk:p=>p.milk==='없음', nosoy:p=>p.soy==='없음', lacfree:p=>p.lacfree==='있음', cert:p=>p.cert3, noadd:p=>!p.addWarn.length};
   const conds = CONDS = [];  /* 고른 조건 하나하나 (결과가 적을 때 '이 조건 풀면 N개' 계산용) */
   if(F.cat!=='all') conds.push({lab:lab(CATS,F.cat), t:p=>p.cat===F.cat, off:()=>{F.cat='all';}});
-  if(F.src!=='all') conds.push({lab:lab(SRCS,F.src), t:p=>srcF(p)===F.src, off:()=>{F.src='all';}});
+  if(F.src!=='all') conds.push({lab:lab(SRCS,F.src), t:srcMatch, off:()=>{F.src='all';}});
   F.flags.forEach(k=>conds.push({lab:lab(FLAGS,k), t:p=>(!FL_T[k]||FL_T[k](p))&&(!EXTF[k]||EXTF[k](p)), off:()=>{F.flags=F.flags.filter(x=>x!==k);}}));
   if(q) conds.push({lab:`검색어 '${F.q.trim()}'`, t:p=>[p.n,p.ing,p.mk,p.ingFull,p.flavText].join(' ').toLowerCase().includes(q), off:()=>{F.q=''; $('#q-search').value='';}});
   let rows = P.filter(p=>conds.every(c=>c.t(p)));
@@ -1225,6 +1274,7 @@ function renderCatalog(){
     S.forEach(k=>{ const c = k==='q' ? (a,b)=>b.q-a.q : CMP_S[k], o = rows.slice().sort(c); let r = 0; o.forEach((p,i)=>{ if(i && c(o[i-1],p)!==0) r = i; rk.set(p, rk.get(p)+r); }); });
     rows.sort((a,b)=>rk.get(a)-rk.get(b) || a.r-b.r);
   }
+  renderFilters(rows.length);
   $('#cat-count').textContent = `${rows.length}개 제품` + (S.length>1?` · 고른 기준 ${S.length}개의 순위를 평균한 순`:' · 정렬 기준은 여러 개 함께 고를 수 있어요') + (S.includes('taste')?' · 맛은 리뷰 수를 반영한 보정값 순':'');
   $('#catalog').innerHTML = (rows.length ? rows.map(p=>itemRow(p, p.r)).join('') : conds.length ? '' : `<div class="empty">조건에 맞는 제품이 없어요. 필터를 하나 풀어보세요.</div>`) + relaxHTML(rows, conds);
 }
@@ -1239,14 +1289,19 @@ function relaxHTML(rows, conds){
 $('#view-all').addEventListener('click', e=>{
   const rx = e.target.closest('[data-relax]');
   if(rx){ const c = CONDS[+rx.dataset.relax]; if(!c) return; track('filter_relax', {filter:c.lab}); c.off(); renderCatalog(); return; }
+  if(e.target.closest('#f-open')){ fsheet(true); return; }
+  if(e.target.closest('#f-close,#f-done') || e.target===$('#fback')){ fsheet(false); return; }
+  if(e.target.closest('#f-reset')){ F.cat='all'; F.src='all'; F.flags=[]; track('filter_reset'); renderCatalog(); return; }
+  if(e.target.closest('#sort-more')){ const o = $('#q-sort').classList.toggle('open'); $('#sort-more').setAttribute('aria-expanded', o); $('#sort-more').textContent = o?'접기 ▴':'더보기 ▾'; return; }
   const b = e.target.closest('.filters .chip'); if(!b) return;
   const g = b.parentElement.id, v = b.dataset.v;
   track('filter_use', {filter:g.slice(2), value:v});
-  if(g==='f-cat') F.cat=v; else if(g==='f-src') F.src=v; else F.flags = F.flags.includes(v)?F.flags.filter(x=>x!==v):F.flags.concat(v);
+  if(g==='f-cat') F.cat=v; else if(g==='f-src') F.src = F.src===v && v!=='all' ? (SRC_BIG[v] ? 'all' : bigOf(v)) : v; else F.flags = F.flags.includes(v)?F.flags.filter(x=>x!==v):F.flags.concat(v);
   renderCatalog();
 });
 $('#q-search').addEventListener('input', e=>{F.q=e.target.value; clearTimeout(TRK.st); TRK.st = setTimeout(()=>{ const t = F.q.trim(); if(t) track('search', {search_term:t}); }, 1500); renderCatalog(); if(F.q.trim()) showTab('all');});
 $('#sbar').addEventListener('submit', e=>{ e.preventDefault(); showTab('all'); });
+addEventListener('keydown', e=>{ if(e.key==='Escape' && document.body.classList.contains('fopen')) fsheet(false); });
 $('#q-sort').addEventListener('click', e=>{ const b = e.target.closest('[data-sort]'); if(!b) return; const v = b.dataset.sort;
   F.sort = F.sort.includes(v) ? F.sort.filter(x=>x!==v) : F.sort.filter(x=>x!=='r').concat(v);  /* 쿠팡 랭킹순은 기본값: 다른 기준을 고르면 빠지고, 다 풀면 돌아옴 */
   if(!F.sort.length || v==='r') F.sort = ['r'];
