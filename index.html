@@ -239,6 +239,9 @@ footer span{display:block;margin-bottom:4px}
 @media (hover:hover){.item.go:hover .t{text-decoration:underline}}
 .item.info{padding-top:2px}
 .item .star1{color:var(--star)}
+.th-low{position:absolute;left:0;right:0;bottom:6px;display:flex;justify-content:center;pointer-events:none}
+.th-low .lowb{margin:0;font-size:12px;padding:2px 8px;box-shadow:0 1px 4px rgb(0 0 0 / .25)}
+.th-low .lowb.drop{background:var(--panel)}
 .item .unit .sc{color:var(--ink);font-weight:700}
 .item .rate{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .item .more-d{font-size:12px;color:var(--muted);margin-top:2px}
@@ -1118,12 +1121,13 @@ function cardTags(p){
   return `<div class="tags"><span class="tag">주원료 ${esc(p.srcG)}</span>${x?`<span class="tag ${x[0]}">${esc(x[1])}</span>`:''}</div>`;
 }
 function itemRow(p, lead, note){
-  const u = buyUrl(p), head = `${thumb(p, lead)}
+  const lw = lowTag(p, true), th = lw ? thumb(p, lead).replace(/<\/span>$/, `<span class="th-low">${lw}</span></span>`) : thumb(p, lead);  /* 최저가 배지는 사진 안 아래쪽 */
+  const u = buyUrl(p), head = `${th}
     <span class="t">${esc(p.short)}</span>`;
   return `<div class="irow">${u?`<a class="item go" href="${esc(u)}" target="_blank" rel="${buyRel(p)}" title="쿠팡에서 보기">${head}</a>`:''}<button class="item${u?' info':''}" type="button" data-detail="${p.r}">
     ${u?'':head}
     <span class="price">${p.price==null?'가격 확인 불가':Math.round(p.price).toLocaleString('ko-KR')+'<small>원</small>'+(p.servings?`<span class="sv">${p.servings}회분</span>`:'')}</span>
-    <span class="unit">${p.perServ!=null||p.sp!=null?`<span class="nw">1회 <b class="sc">${p.perServ!=null?won(p.perServ):'가격 확인 불가'}</b></span> <span class="nw">단백질 <b class="sc">${p.sp!=null?p.sp+'g':'확인 불가'}</b></span>`:'1회 정보 확인 불가'}</span>${lowTag(p, true)}
+    <span class="unit">${p.perServ!=null||p.sp!=null?`<span class="nw">1회 <b class="sc">${p.perServ!=null?won(p.perServ):'가격 확인 불가'}</b></span> <span class="nw">단백질 <b class="sc">${p.sp!=null?p.sp+'g':'확인 불가'}</b></span>`:'1회 정보 확인 불가'}</span>
     <span class="rate">${p.rating==null?'평점 없음 ':`<b class="star1">★</b>${p.rating} `}(${p.rev.toLocaleString('ko-KR')})${p.taste!=null?` · 맛 ${pctS(p.taste)}`:''}</span>
     ${cardTags(p)}${note?`<span class="why1">${note}</span>`:''}
     <span class="more-d">자세히 ›</span>
