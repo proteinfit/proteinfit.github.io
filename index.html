@@ -322,6 +322,23 @@ thead .rk.na{display:block;font-size:11px;color:var(--muted);font-weight:400;mar
 .sort.sort-more{color:var(--ink)}
 /* 모바일 필터: [필터] 버튼 + 빠른 칩, 누르면 아래에서 올라오는 창 (2026-12-03) */
 .mbar,.fs-head,.fs-foot,.fback{display:none}
+/* 모바일 첫 화면에 상품이 보이도록 위쪽 줄이기 (2026-12-03) */
+@media (max-width:640px){
+  .stamp span:not(:first-child){display:none}
+  .util .in{padding-block:4px}
+  .hero{height:72px}
+  .intro{padding-top:8px}
+  #intro-p{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden;cursor:pointer}
+  #intro-p.open{display:block}
+  .intro .disc{font-size:11px}
+  section[role=tabpanel]{padding-top:10px}
+  .askbar{flex-wrap:nowrap;gap:10px;padding:10px 12px;margin-bottom:10px;font-size:13px}
+  .askbar b{font-size:14.5px}
+  .askbar .ask-sub{display:none}
+  .askgo{width:auto;margin-left:auto;padding:8px 14px;font-size:14px}
+  #view-all>.sbar{margin-bottom:10px}
+  .tab{padding:9px 14px 8px;font-size:14px}
+}
 .count{font-size:13px;color:var(--muted)}
 @media (max-width:640px){
   .util .in>span:first-child{display:none}
@@ -422,13 +439,13 @@ footer{margin-top:24px;font-size:12px;color:var(--muted)}
 
   <div class="in">
   <div class="intro">
-    <p>쿠팡 프로틴 랭킹 상위 <span class="n-all">100</span>개를 단백질 함량, 20g당 가격, 맛 평가, 품질 검증 정보로 비교해요. 처음이라면 ‘맞춤 추천’에서 질문에 답하고 추천을 받아 보세요.</p>
+    <p id="intro-p">쿠팡 프로틴 랭킹 상위 <span class="n-all">100</span>개를 단백질 함량, 20g당 가격, 맛 평가, 품질 검증 정보로 비교해요. 처음이라면 ‘맞춤 추천’에서 질문에 답하고 추천을 받아 보세요.</p>
     <p class="disc" id="disc" hidden>이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
   </div>
 
 
   <section id="view-all" role="tabpanel" aria-labelledby="tab-all">
-    <button class="askbar" type="button" id="ask-go"><span class="ava" aria-hidden="true">헬</span><span><b>뭘 골라야 할지 모르겠다면?</b> 질문 몇 개에 답하면 헬과장이 골라드려요</span><span class="askgo">맞춤 추천 받기 ›</span></button>
+    <button class="askbar" type="button" id="ask-go"><span class="ava" aria-hidden="true">헬</span><span><b>뭘 골라야 할지 모르겠다면?</b> <span class="ask-sub">질문 몇 개에 답하면 헬과장이 골라드려요</span></span><span class="askgo">맞춤 추천 받기 ›</span></button>
     <form class="sbar" id="sbar" role="search">
       <input class="search" id="q-search" type="search" placeholder="상품명·브랜드·원료 검색 (예: WPI, 옵티멈, 완두)" aria-label="제품 검색">
       <button class="sbtn" type="submit" aria-label="검색"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg></button>
@@ -1301,6 +1318,7 @@ $('#view-all').addEventListener('click', e=>{
 });
 $('#q-search').addEventListener('input', e=>{F.q=e.target.value; clearTimeout(TRK.st); TRK.st = setTimeout(()=>{ const t = F.q.trim(); if(t) track('search', {search_term:t}); }, 1500); renderCatalog(); if(F.q.trim()) showTab('all');});
 $('#sbar').addEventListener('submit', e=>{ e.preventDefault(); showTab('all'); });
+$('#intro-p').addEventListener('click', e=>e.currentTarget.classList.toggle('open'));  /* 모바일에서 한 줄로 접힌 설명 펼치기 */
 addEventListener('keydown', e=>{ if(e.key==='Escape' && document.body.classList.contains('fopen')) fsheet(false); });
 $('#q-sort').addEventListener('click', e=>{ const b = e.target.closest('[data-sort]'); if(!b) return; const v = b.dataset.sort;
   F.sort = F.sort.includes(v) ? F.sort.filter(x=>x!==v) : F.sort.filter(x=>x!=='r').concat(v);  /* 쿠팡 랭킹순은 기본값: 다른 기준을 고르면 빠지고, 다 풀면 돌아옴 */
