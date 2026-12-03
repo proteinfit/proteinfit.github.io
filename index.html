@@ -7,7 +7,7 @@ window.dataLayer = window.dataLayer || []; function gtag(){ dataLayer.push(argum
   gtag('js', new Date()); gtag('config', GA);
   if(CL.indexOf('__') !== 0) (function(c,l,a,r,i,t,y){ c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)}; t=l.createElement(r); t.async=1; t.src='https://www.clarity.ms/tag/'+i; y=l.getElementsByTagName(r)[0]; y.parentNode.insertBefore(t,y); })(window, document, 'clarity', 'script', CL);
 })();
-</script></head><body>
+</script><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#0D0B0A"></head><body>
 <title>헬과장</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <style id="css">
@@ -183,6 +183,17 @@ section[role=tabpanel]{padding-top:14px}
 .hist-sum{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12.5px;color:var(--muted);margin-top:6px}
 .hist-sum b{color:var(--ink);font-variant-numeric:tabular-nums}
 .hist-note{font-size:12px;color:var(--muted);margin:4px 0 0}
+.likebar.inv{border-style:dashed}
+.ftlink{background:none;border:0;padding:0;color:var(--accent);text-decoration:underline;cursor:pointer;font-size:12px}
+#pushdlg{max-width:min(480px,calc(100vw - 24px))}
+#pushdlg h2{margin:0 0 8px;font-size:18px}
+#pushdlg p{margin:0 0 8px;font-size:13.5px}
+#pushdlg .ios{background:var(--warn-soft);color:var(--warn);border-radius:4px;padding:8px 10px;font-size:13px;margin-bottom:10px}
+#pushdlg label.ck{display:flex;gap:8px;align-items:flex-start;font-size:12.5px;color:var(--muted);margin:6px 0;line-height:1.5}
+#pushdlg label.ck input{margin-top:3px;accent-color:var(--accent)}
+#pushdlg .ph{display:block;width:100%;margin:6px 0 2px;padding:9px 11px;border:1px solid var(--rule);border-radius:4px;background:var(--bg);font-size:15px}
+#pushdlg .st{min-height:1.4em;font-size:13px;color:var(--accent);margin:8px 0}
+#pushdlg .acts .btn{flex:1}
 .facts{border-top:1px solid var(--line)}
 .facts .row{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-bottom:1px solid var(--line);font-size:13px}
 .facts .row>span:first-child{flex:none;white-space:nowrap;color:var(--muted)}
@@ -504,10 +515,11 @@ footer{margin-top:24px;font-size:12px;color:var(--muted)}
       <div><h4>데이터 읽는 법</h4><p>단백질 함량은 질소량으로 계산하기 때문에, 따로 넣은 아미노산이나 콜라겐도 단백질로 잡혀요. 이런 원료가 들어간 제품은 실제 단백질이 표시보다 낮을 수 있어요. 총량의 ‘약 N회분’은 총 중량을 1회 제공량으로 나눈 값이고, 1회 제공량은 제조사가 정한 양이라 한 스쿱이 아닐 수 있어요. 품질 신뢰도는 공개 자료로 확인된 항목만 점수를 준 값이라, 낮은 점수가 품질이 나쁘다는 뜻은 아닙니다. 맛·알레르기·영양 정보는 라벨에서 확인한 값만 보여주고, 아직 확인하지 않은 제품은 ‘확인 안 됨’으로 표시합니다. 라벨 문제는 세 가지로 나눠요. ‘제품명 과장’은 제품명에 적힌 단백질(예: WPI, 아이솔레이트, 산양유)과 달리 다른 단백질이 섞이거나 앞 순위인 경우(제품명에 혼합·블렌드·복합·매트릭스를 밝혔거나, 이름이 ‘아이솔레이트’이고 섞인 단백질이 모두 분리 단백질이면 제외), ‘영양정보 미게시’는 쿠팡 판매 페이지에 정식 영양정보표나 원재료표가 없는 경우(다른 사이트 라벨로 보충한 제품 포함), ‘라벨 표기 문제’는 제품명의 숫자·단위·기준·홍보 문구가 라벨과 맞지 않는 경우예요. 주원료는 원재료 1순위이고, ‘주원료 99% 이상’은 원재료표에서 1순위 원료에 99% 이상이 적혀 있거나, 원료가 하나뿐이거나, 나머지 원료가 모두 % 표기되어 합이 1% 이하인 제품이에요(표기가 없으면 넣지 않음). 게이너·식사대용은 상품명(게이너는 단백질 30% 미만이면서 말토덱스트린 포함도)으로 나눕니다.</p></div>
     </div>
   </details>
-  <footer><span id="ft-src"></span><span id="ft-disc" hidden>이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</span>판매가·순위·리뷰는 수집 시점 값이며 계속 바뀝니다. 단백질 보충제는 의약품이 아니며, 질환이 있거나 식단 제한이 있다면 전문가와 상의하세요. 사이트 개선을 위해 Google Analytics와 Microsoft Clarity로 개인을 알아볼 수 없는 이용 기록(방문·클릭·스크롤)을 수집합니다.</footer>
+  <footer><span id="ft-src"></span><span id="ft-push" hidden><button class="ftlink" type="button" id="push-open2">🔔 최저가 알림 설정</button> · <a class="ftlink" href="privacy.html">개인정보처리방침</a></span><span id="ft-disc" hidden>이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</span>판매가·순위·리뷰는 수집 시점 값이며 계속 바뀝니다. 단백질 보충제는 의약품이 아니며, 질환이 있거나 식단 제한이 있다면 전문가와 상의하세요. 사이트 개선을 위해 Google Analytics와 Microsoft Clarity로 개인을 알아볼 수 없는 이용 기록(방문·클릭·스크롤)을 수집합니다.</footer>
   </div>
 </div>
 
+<dialog id="pushdlg" aria-labelledby="push-t"><div class="sheet" id="push-sheet"></div></dialog>
 <dialog id="detail"><div class="sheet" id="sheet"></div></dialog>
 <dialog id="cmp" aria-labelledby="cmp-title"><div class="sheet wide" id="cmp-sheet"></div></dialog>
 <a class="fab" id="fab" href="#results" hidden>추천 결과 보기 <b id="fab-n"></b></a>
@@ -608,6 +620,56 @@ function histHover(e){
   tip.style.left = (x/W*100)+'%'; tip.style.top = '0px';
 }
 function histLeave(e){ const box = e.target.closest && e.target.closest('.hist'); if(!box) return; box.querySelector('.tip').hidden = true; box.querySelector('.xh').setAttribute('visibility','hidden'); }
+/* ---------- 최저가 알림 (웹 푸시, 2026-12-01) ---------- */
+const PUSH = {api:'https://script.google.com/macros/s/AKfycbxK2qcbdGLtyJp2ThxUoHihqex9IyIZiOA22jPAajE6NAgCusmS1Ug9_TTejytHUBxnaw/exec', key:'BPPbmEVDy0uUA2wWNUI-nKX-J-V89sB5C-iTQYBaVK3-0isw4sK7XAQmCImYaOUgvZHntNW7lVoqDUkAqPjsfgU'};
+const PUSH_OK = location.hostname==='proteinfit.github.io' && /^https:/.test(PUSH.api) && 'serviceWorker' in navigator;
+const IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1);
+const STANDALONE = matchMedia('(display-mode: standalone)').matches || navigator.standalone===true;
+let PST = {on:false, phone:'', cPhone:false, cAd:false};
+try{ Object.assign(PST, JSON.parse(localStorage.getItem('ppick-push')||'{}')); }catch(e){}
+const savePST = () => { try{ localStorage.setItem('ppick-push', JSON.stringify(PST)); }catch(e){} };
+const b64u = s => { const p = '='.repeat((4 - s.length % 4) % 4), b = atob((s + p).replace(/-/g,'+').replace(/_/g,'/')); return Uint8Array.from(b, c=>c.charCodeAt(0)); };
+function pushPost(action, sub){
+  return fetch(PUSH.api, {method:'POST', mode:'no-cors', headers:{'Content-Type':'text/plain;charset=utf-8'},
+    body: JSON.stringify({action, sub, likes:[...LIKE], phone:PST.cPhone?PST.phone:'', consentPhone:PST.cPhone, consentAd:PST.cAd})});
+}
+async function curSub(){ const reg = await navigator.serviceWorker.ready; return reg.pushManager ? reg.pushManager.getSubscription() : null; }
+async function pushSync(){ if(!PUSH_OK || !PST.on) return; try{ const s = await curSub(); if(s) pushPost('subscribe', s.toJSON()); }catch(e){} }
+function pushHTML(msg){
+  const canPush = 'PushManager' in window && 'Notification' in window;
+  return `<button class="close" type="button" id="push-x" aria-label="닫기">×</button><h2 id="push-t">🔔 찜한 상품 최저가 알림</h2>
+    <p>찜한 상품이 ${md(HD[0])} 이후 <b>기록 최저가</b>로 내려가면 휴대폰·PC 알림으로 알려드려요. 가격은 하루 1번(오전) 확인해서 보통 낮 12시~1시쯤 알림이 가요.</p>
+    <p>지금 찜한 상품: <b>${P.filter(liked).length}개</b>${LIKE.size?'':' (상품의 ♡를 눌러 찜해 주세요)'}</p>
+    ${IOS && !STANDALONE ? `<div class="ios">아이폰은 사파리 아래 <b>공유 버튼 → ‘홈 화면에 추가’</b>를 한 뒤, 홈 화면의 헬과장 아이콘으로 열어서 알림을 켜 주세요. (iOS 16.4 이상)</div>` : !canPush ? `<div class="ios">이 브라우저는 알림을 지원하지 않아요. 크롬·사파리·삼성 인터넷 최신 버전에서 열어 주세요.</div>` : ''}
+    <input class="ph" id="push-phone" type="tel" inputmode="numeric" autocomplete="tel" placeholder="전화번호 (선택, 예: 01012345678)" value="${esc(PST.phone)}">
+    <label class="ck"><input type="checkbox" id="push-cp" ${PST.cPhone?'checked':''}><span>[선택] 전화번호 수집·이용 동의 — 목적: 앞으로 문자 알림 제공 / 항목: 전화번호 / 보관: 알림을 끄면 즉시 삭제. 동의하지 않아도 알림은 받을 수 있어요.</span></label>
+    <label class="ck"><input type="checkbox" id="push-ca" ${PST.cAd?'checked':''}><span>[선택] 광고성 정보(할인·이벤트) 문자 수신 동의</span></label>
+    <p><a class="ftlink" href="privacy.html" target="_blank" rel="noopener">개인정보처리방침 보기</a></p>
+    <div class="st" id="push-st" aria-live="polite">${msg||''}</div>
+    <div class="acts">${PST.on?`<button class="btn pri" type="button" id="push-save">저장</button><button class="btn" type="button" id="push-off">알림 끄기</button>`:`<button class="btn pri" type="button" id="push-on" ${canPush && !(IOS && !STANDALONE)?'':'disabled'}>알림 켜기</button>`}</div>`;
+}
+function openPush(msg){ $('#push-sheet').innerHTML = pushHTML(msg); const d = $('#pushdlg'); if(!d.open) d.showModal(); }
+function readForm(){
+  const ph = ($('#push-phone').value||'').replace(/[^0-9]/g,''), cp = $('#push-cp').checked;
+  if(cp && !/^01[016789]\d{7,8}$/.test(ph)) { $('#push-st').textContent = '전화번호를 확인해 주세요 (예: 01012345678).'; return false; }
+  if(!cp && ph) { $('#push-st').textContent = '전화번호를 저장하려면 수집·이용 동의에 체크해 주세요. 동의하지 않으려면 번호를 지워 주세요.'; return false; }
+  PST.phone = cp ? ph : ''; PST.cPhone = cp; PST.cAd = cp && $('#push-ca').checked; return true;
+}
+async function pushOn(){
+  if(!readForm()) return;
+  $('#push-st').textContent = '브라우저가 알림 허용을 물어보면 ‘허용’을 눌러 주세요…';
+  try{
+    if(await Notification.requestPermission() !== 'granted'){ $('#push-st').textContent = '알림이 차단돼 있어요. 브라우저 설정에서 이 사이트 알림을 허용해 주세요.'; return; }
+    const reg = await navigator.serviceWorker.ready;
+    const s = (await reg.pushManager.getSubscription()) || await reg.pushManager.subscribe({userVisibleOnly:true, applicationServerKey:b64u(PUSH.key)});
+    await pushPost('subscribe', s.toJSON()); PST.on = true; savePST(); if(typeof track==='function') track('push_on', {phone:PST.cPhone?'yes':'no'});
+    openPush('알림을 켰어요. 찜한 상품이 기록 최저가가 되면 알려드릴게요.'); likeBar();
+  }catch(e){ $('#push-st').textContent = '알림을 켜지 못했어요. 잠시 뒤 다시 시도해 주세요.'; }
+}
+async function pushOff(){
+  try{ const s = await curSub(); if(s){ await pushPost('unsubscribe', s.toJSON()); await s.unsubscribe(); } }catch(e){}
+  PST = {on:false, phone:'', cPhone:false, cAd:false}; savePST(); if(typeof track==='function') track('push_off'); openPush('알림을 껐고, 저장된 전화번호도 지웠어요.'); likeBar();
+}
 let LIKE = new Set();
 try{ const s = JSON.parse(localStorage.getItem('ppick-like')||'[]'); if(Array.isArray(s)) LIKE = new Set(s.map(String)); }catch(e){}
 const liked = p => !!p.pid && LIKE.has(p.pid);
@@ -617,11 +679,13 @@ function toggleLike(r){
   if(LIKE.has(p.pid)) LIKE.delete(p.pid); else { LIKE.add(p.pid); if(typeof track==='function') track('like_add', {product_name:p.n, rank:p.r}); }
   try{ localStorage.setItem('ppick-like', JSON.stringify([...LIKE])); }catch(e){}
   document.querySelectorAll(`[data-like="${p.r}"]`).forEach(b=>{ const cls = b.classList.contains('like-tg') ? null : b.className; b.outerHTML = likeBtn(p, cls); });
-  likeBar(); if(F.flags.includes('like')) renderCatalog();
+  likeBar(); if(F.flags.includes('like')) renderCatalog(); pushSync();
 }
 function likeBar(){
   const bar = $('#likebar'); if(!bar) return;
   const lk = P.filter(liked), low = lk.filter(p=>lowInfo(p).isLow);
+  bar.classList.toggle('inv', !low.length);
+  if(!low.length && PUSH_OK && !PST.on && lk.length){ bar.hidden = false; bar.innerHTML = `<span>🔔 찜한 ${lk.length}개가 기록 최저가로 내려가면 알림으로 알려드릴까요?</span><button type="button" id="push-open">알림 켜기</button>`; return; }
   bar.hidden = !low.length;
   if(low.length) bar.innerHTML = `<span>♥ 찜한 ${lk.length}개 중 <b>${low.length}개</b>가 오늘(${md(HD[HLAST])} 오전) 기록 최저가예요.</span><button type="button" id="likebar-go">보기</button>`;
 }
@@ -1467,6 +1531,11 @@ function openDetail(r){
 document.addEventListener('click', e=>{
   const a = e.target.closest('a[href]'), bp = a && P.find(x=>buyUrl(x)===a.getAttribute('href'));
   if(bp) track('coupang_click', {product_name:bp.n, rank:bp.r, affiliate:bp.aff?'yes':'no', place:a.closest('#detail')?'detail':a.closest('#cmp')?'compare':a.closest('#results')?'recommend':a.closest('#catalog')?'catalog':'other', from:a.classList.contains('go')?'card':'button'});
+  if(e.target.closest('#push-open,#push-open2')){ openPush(); return; }
+  if(e.target.closest('#push-x') || e.target===$('#pushdlg')){ $('#pushdlg').close(); return; }
+  if(e.target.closest('#push-on')){ pushOn(); return; }
+  if(e.target.closest('#push-off')){ pushOff(); return; }
+  if(e.target.closest('#push-save')){ if(readForm()){ savePST(); pushSync(); openPush('저장했어요.'); } return; }
   const lk = e.target.closest('[data-like]'); if(lk){ toggleLike(lk.dataset.like); return; }
   if(e.target.closest('#likebar-go')){ F.flags = ['like','low']; if(typeof track==='function') track('likebar_open'); renderCatalog(); showTab('all'); return; }
   const t = e.target.closest('[data-cmp]'); if(t){ toggleCmp(t.dataset.cmp); return; }
@@ -1533,6 +1602,8 @@ addEventListener('pointerup', ()=>{ HXDRAG = null; });
 addEventListener('pointercancel', ()=>{ HXDRAG = null; });
 
 $('#sheet').addEventListener('pointermove', histHover); $('#sheet').addEventListener('pointerleave', histLeave, true);
+if(PUSH_OK){ navigator.serviceWorker.register('sw.js').catch(()=>{}); $('#ft-push').hidden = false; }
+if(new URLSearchParams(location.search).get('low')==='1') F.flags = ['like','low'];
 update(); renderCatalog(); refreshCmp(); likeBar();
 })();
 </script>

@@ -1,0 +1,28 @@
+name: 최저가 알림 보내기
+on:
+  push:
+    branches: [main]
+    paths: [history.js]
+  workflow_dispatch:
+    inputs:
+      test:
+        description: '시험 알림(시트에서 테스트 대상 Y인 사람에게만)'
+        type: boolean
+        default: true
+permissions:
+  contents: read
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-save web-push@3.6.7
+      - run: node .github/scripts/send-alerts.js
+        env:
+          VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
+          PUSH_API: ${{ secrets.PUSH_API }}
+          PUSH_TOKEN: ${{ secrets.PUSH_TOKEN }}
+          TEST: ${{ github.event_name == 'workflow_dispatch' && inputs.test && '1' || '0' }}
