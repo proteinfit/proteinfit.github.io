@@ -1,6 +1,12 @@
 /* 헬과장 최저가 알림 서비스 워커: 푸시를 받아 알림을 띄우고, 누르면 사이트를 연다 */
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
+/* 홈 화면 앱이 휴대폰에 저장된 예전 파일을 쓰지 않도록, 사이트 파일은 매번 서버에 바뀌었는지 확인하고 받음 (바뀌지 않았으면 저장본 사용) */
+self.addEventListener('fetch', e => {
+  const r = e.request;
+  if (r.method !== 'GET' || new URL(r.url).origin !== self.location.origin) return;
+  e.respondWith(fetch(r, {cache: 'no-cache'}).catch(() => fetch(r)));
+});
 self.addEventListener('push', e => {
   let d = {};
   try { d = e.data ? e.data.json() : {}; } catch (err) { d = {body: e.data && e.data.text()}; }
