@@ -653,7 +653,7 @@ function homeHTML(){
     <li>${/CriOS|EdgiOS/.test(UA) ? '주소창 오른쪽' : '화면 아래(또는 주소창 옆)'}의 공유 버튼 ${SHARE_ICON} 누르기 · 안 보이면 <b>···</b> 버튼을 먼저 눌러 주세요</li>
     <li>메뉴를 위로 올려 <b>‘홈 화면에 추가’</b> 누르기</li>
     <li>‘웹 앱으로 열기’가 켜진 채로 오른쪽 위 <b>‘추가’</b></li>
-    <li>홈 화면의 <b>헬과장</b> 아이콘으로 열고 이 창에서 ‘알림 켜기’</li></ol></div>`;
+    <li>홈 화면의 <b>헬과장</b> 아이콘으로 열고 이 창에서 ‘알림 켜기’</li></ol>${navigator.share ? '<button class="btn" type="button" id="ios-share">공유 창 바로 열기 (시험 중)</button>' : ''}</div>`;
   if(INSTALL) return `<div class="home"><b>📲 홈 화면에 헬과장 앱 추가</b><br>아이콘을 눌러 바로 열 수 있어요. 알림은 지금 이 화면에서도 켤 수 있어요.<button class="btn" type="button" id="home-add">홈 화면에 추가</button></div>`;
   return '';
 }
@@ -1591,6 +1591,7 @@ document.addEventListener('click', e=>{
   if(e.target.closest('#push-x') || e.target===$('#pushdlg')){ $('#pushdlg').close(); return; }
   if(e.target.closest('#push-on')){ pushOn(); return; }
   if(e.target.closest('#home-add')){ homeAdd(); return; }
+  if(e.target.closest('#ios-share')){ if(typeof track==='function') track('ios_share_open'); navigator.share({title:'헬과장', url:location.href.split('#')[0]}).catch(()=>{}); pushMsg('공유 창에 ‘홈 화면에 추가’가 없으면 창을 닫고 위 1번처럼 사파리의 공유 버튼으로 열어 주세요.'); return; }
   if(e.target.closest('#open-ext')){ openExt(); return; }
   if(e.target.closest('#push-off')){ pushOff(); return; }
   if(e.target.closest('#push-save')){ if(readForm()){ savePST(); pushSync(); openPush('저장했어요.'); } return; }
