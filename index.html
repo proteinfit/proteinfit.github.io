@@ -239,9 +239,11 @@ footer span{display:block;margin-bottom:4px}
 @media (hover:hover){.item.go:hover .t{text-decoration:underline}}
 .item.info{padding-top:2px}
 .item .star1{color:var(--star)}
-.th-low{position:absolute;left:0;right:0;bottom:6px;display:flex;justify-content:center;pointer-events:none}
-.th-low .lowb{margin:0;font-size:12px;padding:2px 8px;box-shadow:0 1px 4px rgb(0 0 0 / .25)}
-.th-low .lowb.drop{background:var(--panel)}
+.th-low{position:absolute;left:0;right:0;bottom:0;pointer-events:none}
+.th-low .lowb{display:block;width:100%;margin:0;border-radius:0;text-align:center;font-size:12px;padding:3px 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.th-low .lowb.drop{background:var(--panel);box-shadow:none;border-top:1px solid var(--accent)}
+.th-src{position:absolute;right:6px;top:6px;font-size:11px;font-weight:700;background:rgb(0 0 0 / .6);color:#fff;padding:1px 6px;border-radius:2px;max-width:calc(100% - 50px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.th-cat~.th-src{top:28px}
 .item .unit .sc{color:var(--ink);font-weight:700}
 .item .rate{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .item .more-d{font-size:12px;color:var(--muted);margin-top:2px}
@@ -1118,10 +1120,10 @@ function card(x,i){
 function cardTags(p){
   const x = p.mix ? ['warn','제품명 과장'] : p.addWarn.length ? ['warn', ADDN[p.addWarn[0]]+' 첨가'] : p.nopost ? ['note','영양정보 미게시']
     : p.cert3 ? ['good', p.cert] : p.lacfree==='있음' ? ['good','락토프리 표기'] : p.milk==='없음' ? ['good','우유 없음'] : null;
-  return `<div class="tags"><span class="tag">주원료 ${esc(p.srcG)}</span>${x?`<span class="tag ${x[0]}">${esc(x[1])}</span>`:''}</div>`;
+  return x ? `<div class="tags"><span class="tag ${x[0]}">${esc(x[1])}</span></div>` : '';  /* 주원료는 사진 안 라벨로 */
 }
 function itemRow(p, lead, note){
-  const lw = lowTag(p, true), th = lw ? thumb(p, lead).replace(/<\/span>$/, `<span class="th-low">${lw}</span></span>`) : thumb(p, lead);  /* 최저가 배지는 사진 안 아래쪽 */
+  const lw = lowTag(p, true), th = thumb(p, lead).replace(/<\/span>$/, `<span class="th-src">${esc(p.srcG)}</span>${lw?`<span class="th-low">${lw}</span>`:''}</span>`);  /* 사진 안: 주원료 라벨(오른쪽 위), 최저가 배지(아래 꽉 차게) */
   const u = buyUrl(p), head = `${th}
     <span class="t">${esc(p.short)}</span>`;
   return `<div class="irow">${u?`<a class="item go" href="${esc(u)}" target="_blank" rel="${buyRel(p)}" title="쿠팡에서 보기">${head}</a>`:''}<button class="item${u?' info':''}" type="button" data-detail="${p.r}">
