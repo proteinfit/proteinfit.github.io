@@ -239,6 +239,7 @@ footer span{display:block;margin-bottom:4px}
 @media (hover:hover){.item.go:hover .t{text-decoration:underline}}
 .item.info{padding-top:2px}
 .item .star1{color:var(--star)}
+.item .unit .sc{color:var(--ink);font-weight:700}
 .item .rate{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .item .more-d{font-size:12px;color:var(--muted);margin-top:2px}
 .lowb.near{background:var(--accent-soft);color:var(--accent)}
@@ -1122,7 +1123,7 @@ function itemRow(p, lead, note){
   return `<div class="irow">${u?`<a class="item go" href="${esc(u)}" target="_blank" rel="${buyRel(p)}" title="쿠팡에서 보기">${head}</a>`:''}<button class="item${u?' info':''}" type="button" data-detail="${p.r}">
     ${u?'':head}
     <span class="price">${p.price==null?'가격 확인 불가':Math.round(p.price).toLocaleString('ko-KR')+'<small>원</small>'}</span>
-    <span class="unit">단백질 20g당 ${won(p.p20)}</span>${lowTag(p, true)}
+    <span class="unit">${p.perServ!=null||p.sp!=null?`<span class="nw">1스쿱 <b class="sc">${p.perServ!=null?won(p.perServ):'가격 확인 불가'}</b> ·</span> <span class="nw">단백질 <b class="sc">${p.sp!=null?p.sp+'g':'확인 불가'}</b></span>`:'1스쿱 정보 확인 불가'}</span>${lowTag(p, true)}
     <span class="rate">${p.rating==null?'평점 없음 ':`<b class="star1">★</b>${p.rating} `}(${p.rev.toLocaleString('ko-KR')})${p.taste!=null?` · 맛 ${pctS(p.taste)}`:''}</span>
     ${cardTags(p)}${note?`<span class="why1">${note}</span>`:''}
     <span class="more-d">자세히 ›</span>
