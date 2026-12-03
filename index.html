@@ -234,6 +234,16 @@ footer span{display:block;margin-bottom:4px}
 .cmp-tg{margin:0 10px 10px;border:1px solid var(--rule);background:var(--panel);border-radius:4px;padding:5px 0;font-size:12.5px;cursor:pointer;min-height:34px;color:var(--muted)}
 .cmp-tg[aria-pressed="true"],.btn.cmp-b[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
 .btn.cmp-b{font-weight:500}
+/* 카드 사진·제목 = 쿠팡 바로 가기, 나머지 = 상세 (2026-12-03) */
+.item.go{flex:none;padding-bottom:0;color:inherit;text-decoration:none}
+@media (hover:hover){.item.go:hover .t{text-decoration:underline}}
+.item.info{padding-top:2px}
+.item .more-d{font-size:12px;color:var(--muted);margin-top:2px}
+.lowb.near{background:var(--accent-soft);color:var(--accent)}
+.lowb.drop{background:none;color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.relax{grid-column:1/-1;border:1px dashed var(--rule);border-radius:6px;background:var(--panel);padding:16px}
+.relax p{margin:0 0 10px}
+.near-h{grid-column:1/-1;margin:10px 0 0;font-size:14px}
 @media (max-width:640px){
   .list{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
   .item{padding:8px 8px 4px}
@@ -465,7 +475,7 @@ footer{margin-top:24px;font-size:12px;color:var(--muted)}
 <div id="root"></div>
 
 <script src="data.js"></script>
-<script src="imgs.js"></script>
+<script src="imgs_lq.js"></script>
 <script src="history.js"></script>
 <script id="app">
 (function(){
@@ -474,7 +484,8 @@ document.getElementById('root').replaceChildren(document.getElementById('shell')
 const P = window.PP_DATA.products;
 const META = window.PP_DATA.meta;
 /* 상품 대표 사진 주소 (쿠팡 상품번호 → 이미지 URL). 엑셀 업로드와 별도로 유지 */
-const IMGS = window.PP_IMGS || {};
+let IMGS = window.PP_IMGS || {};
+const IMGS_LQ = window.PP_IMGS_LQ || {};  /* 저화질 사진(imgs_lq.js)을 먼저 보여 주고, 페이지가 다 뜨면 imgs.js(원본)로 바꿈 */
 const $ = s => document.querySelector(s);
 /* 방문 분석 이벤트 (GA4 맞춤 이벤트 + Clarity 이벤트 태그) */
 const TRK = {};
@@ -500,8 +511,24 @@ function lowInfo(p){
 }
 function lowTag(p){
   const L = lowInfo(p); if(!L.enough || L.today==null) return '';
-  if(L.isLow) return `<span class="lowb">${md(HD[0])} 이후 기록 최저가</span>`;
-  return L.diff>=0.01 ? `<span class="lowd">기록 최저 ${won(L.low)}보다 ${Math.round(L.diff*100)}% 비쌈</span>` : '';
+  const out = [];
+  if(L.isLow) out.push(`<span class="lowb">${md(HD[0])} 이후 기록 최저가</span>`);
+  else if(L.diff!=null && L.diff<=0.03 && L.high>=L.low*1.05) out.push(`<span class="lowb near">기록 최저가 근접</span>`);  /* 기록 최저보다 3% 이내 */
+  const w = weekDrop(L); if(w) out.push(`<span class="lowb drop">${w.days}일 전보다 ${won(w.d)}↓</span>`);
+  if(!out.length && L.diff>=0.01) out.push(`<span class="lowd">기록 최저 ${won(L.low)}보다 ${Math.round(L.diff*100)}% 비쌈</span>`);
+  return out.join('');
+}
+/* 7일 이상 지난 기록 중 가장 최근 날(14일 이내)보다 1,000원 이상 내렸으면 {days, d} */
+function weekDrop(L){
+  if(L.today==null) return null;
+  const t = Date.parse(HD[HLAST]);
+  for(let i=HLAST-1;i>=0;i--){
+    const days = Math.round((t-Date.parse(HD[i]))/864e5);
+    if(days<7 || L.a[i]==null) continue;
+    if(days>14) return null;
+    const d = L.a[i]-L.today; return d>=1000 ? {days, d} : null;
+  }
+  return null;
 }
 function histHTML(p){
   const L = lowInfo(p);
@@ -568,10 +595,10 @@ const shortName = n => n.replace(/,\s*\d+(\.\d+)?\s*(kg|g|개|포|Pou\w*).*$/i,'
 /* 상품 사진 대신: 통 모양에 맛 색, 주원료 이름 */
 const FLAVC = {'초코':'#6B4128','곡물·미숫가루':'#C9A06A','바닐라·밀크':'#EADBB8','커피':'#4A3424','말차·녹차':'#7FA35A','과일·디저트':'#EE8FA4','무맛':'#CFD3D8'};
 function thumb(p, badge, nohx){
-  const img = IMGS[p.pid];
+  const full = IMGS[p.pid], img = full || IMGS_LQ[p.pid];
   const c = FLAVC[p.flav[0]] || '#9AA5B1';
   const lab = {'유청(WPI)':'WPI','유청(WPC)':'WPC','완두·현미 등':'완두·현미','확인 불가':'원료 ?'}[p.src] || p.src;
-  return `<span class="thumb${img?' photo':''}${p.soldout?' sold':''}"${!p.soldout&&!nohx?` data-hx="${p.r}"`:''} aria-hidden="true">${img?`<img src="${esc(img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentNode.classList.add('noimg');this.remove()">`:''}<svg viewBox="0 0 60 80"><rect x="8" y="2" width="44" height="13" rx="3" fill="#2B2F36"/><rect x="4" y="13" width="52" height="65" rx="7" fill="${c}"/><rect x="4" y="34" width="52" height="24" fill="#fff" opacity=".92"/></svg><span class="th-lab">${esc(lab)}</span>${badge?`<span class="th-rk">${badge}</span>`:''}${p.cat!=='단백질 보충제'?`<span class="th-cat">${p.cat}</span>`:''}${p.soldout?'<span class="sold-lab">품절</span>':''}</span>`;
+  return `<span class="thumb${img?' photo':''}${p.soldout?' sold':''}"${!p.soldout&&!nohx?` data-hx="${p.r}"`:''} aria-hidden="true">${img?`<img src="${esc(img)}"${full?'':` data-full="${esc(p.pid)}"`} alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentNode.classList.add('noimg');this.remove()">`:''}<svg viewBox="0 0 60 80"><rect x="8" y="2" width="44" height="13" rx="3" fill="#2B2F36"/><rect x="4" y="13" width="52" height="65" rx="7" fill="${c}"/><rect x="4" y="34" width="52" height="24" fill="#fff" opacity=".92"/></svg><span class="th-lab">${esc(lab)}</span>${badge?`<span class="th-rk">${badge}</span>`:''}${p.cat!=='단백질 보충제'?`<span class="th-cat">${p.cat}</span>`:''}${p.soldout?'<span class="sold-lab">품절</span>':''}</span>`;
 }
 const rateHTML = p => p.rating==null ? `<span class="rate">평점 없음 (${p.rev.toLocaleString('ko-KR')})</span>` : `<span class="rate"><span class="stars" style="--r:${p.rating/5*100}%" aria-label="평점 ${p.rating}">★★★★★</span>(${p.rev.toLocaleString('ko-KR')})</span>`;
 const scoopTxt = p => `1스쿱 단백질 ${p.sp!=null?p.sp+'g':'확인 불가'}`;  /* 1스쿱 = 1회 제공량 */
@@ -1036,13 +1063,15 @@ function card(x,i){
   </article>`;
 }
 function itemRow(p, lead, note){
-  return `<div class="irow"><button class="item" type="button" data-detail="${p.r}">
-    ${thumb(p, lead)}
-    <span class="t">${esc(p.short)}</span>
+  const u = buyUrl(p), head = `${thumb(p, lead)}
+    <span class="t">${esc(p.short)}</span>`;
+  return `<div class="irow">${u?`<a class="item go" href="${esc(u)}" target="_blank" rel="${buyRel(p)}" title="쿠팡에서 보기">${head}</a>`:''}<button class="item${u?' info':''}" type="button" data-detail="${p.r}">
+    ${u?'':head}
     ${priceHTML(p)}
     ${rateHTML(p)}
     <span class="spec"><i>단백질 함량</i> ${pctS(p.pct)} · <i>맛있어요</i> ${p.taste==null?'—':pctS(p.taste)}</span>
     ${tagsHTML(p)}${note?`<span class="why1">${note}</span>`:''}
+    <span class="more-d">상세·가격 변동 보기 ›</span>
   </button>${likeBtn(p)}${cmpBtn(p,'cmp-tg')}</div>`;
 }
 function summaryHTML(pool, w, moved){
@@ -1176,12 +1205,17 @@ function chipGroup(id, list, cur, multi){
   const g = $(id); const lab = g.querySelector('span').outerHTML;
   g.innerHTML = lab + list.map(([v,l])=>`<button class="chip" type="button" id="f-${id.slice(3)}-${esc(v)}" data-v="${esc(v)}" aria-pressed="${multi?cur.includes(v):cur===v}">${esc(l)}</button>`).join('');
 }
+let CONDS = [];
 function renderCatalog(){
   chipGroup('#f-cat', CATS, F.cat); chipGroup('#f-src', SRCS, F.src); chipGroup('#f-flag', FLAGS, F.flags, true);
-  const q = F.q.trim().toLowerCase();
-  let rows = P.filter(p=>(F.cat==='all'||p.cat===F.cat)&&(F.src==='all'||srcF(p)===F.src)
-    &&(!F.flags.includes('nomilk')||p.milk==='없음')&&(!F.flags.includes('nosoy')||p.soy==='없음')&&(!F.flags.includes('lacfree')||p.lacfree==='있음')&&(!F.flags.includes('cert')||p.cert3)&&(!F.flags.includes('noadd')||!p.addWarn.length)&&F.flags.every(k=>!EXTF[k]||EXTF[k](p))
-    &&(!q||[p.n,p.ing,p.mk,p.ingFull,p.flavText].join(' ').toLowerCase().includes(q)));
+  const q = F.q.trim().toLowerCase(), lab = (L,v)=>(L.find(x=>x[0]===v)||[,v])[1];
+  const FL_T = {nomilk:p=>p.milk==='없음', nosoy:p=>p.soy==='없음', lacfree:p=>p.lacfree==='있음', cert:p=>p.cert3, noadd:p=>!p.addWarn.length};
+  const conds = CONDS = [];  /* 고른 조건 하나하나 (결과가 적을 때 '이 조건 풀면 N개' 계산용) */
+  if(F.cat!=='all') conds.push({lab:lab(CATS,F.cat), t:p=>p.cat===F.cat, off:()=>{F.cat='all';}});
+  if(F.src!=='all') conds.push({lab:lab(SRCS,F.src), t:p=>srcF(p)===F.src, off:()=>{F.src='all';}});
+  F.flags.forEach(k=>conds.push({lab:lab(FLAGS,k), t:p=>(!FL_T[k]||FL_T[k](p))&&(!EXTF[k]||EXTF[k](p)), off:()=>{F.flags=F.flags.filter(x=>x!==k);}}));
+  if(q) conds.push({lab:`검색어 '${F.q.trim()}'`, t:p=>[p.n,p.ing,p.mk,p.ingFull,p.flavText].join(' ').toLowerCase().includes(q), off:()=>{F.q=''; $('#q-search').value='';}});
+  let rows = P.filter(p=>conds.every(c=>c.t(p)));
   const S = F.sort, nullLast = (a,b,f)=> (a==null)-(b==null) || f();
   const CMP_S = {r:(a,b)=>a.r-b.r, p20:(a,b)=>nullLast(a.p20,b.p20,()=>a.p20-b.p20), pct:(a,b)=>nullLast(a.pct,b.pct,()=>b.pct-a.pct),
     taste:(a,b)=>nullLast(a.tb,b.tb,()=>b.tb-a.tb), q:(a,b)=>b.q-a.q||a.r-b.r, price:(a,b)=>a.price-b.price, scoop:(a,b)=>nullLast(a.perServ,b.perServ,()=>a.perServ-b.perServ)};
@@ -1192,9 +1226,19 @@ function renderCatalog(){
     rows.sort((a,b)=>rk.get(a)-rk.get(b) || a.r-b.r);
   }
   $('#cat-count').textContent = `${rows.length}개 제품` + (S.length>1?` · 고른 기준 ${S.length}개의 순위를 평균한 순`:' · 정렬 기준은 여러 개 함께 고를 수 있어요') + (S.includes('taste')?' · 맛은 리뷰 수를 반영한 보정값 순':'');
-  $('#catalog').innerHTML = rows.length ? rows.map(p=>itemRow(p, p.r)).join('') : `<div class="empty">조건에 맞는 제품이 없어요. 필터를 하나 풀어보세요.</div>`;
+  $('#catalog').innerHTML = (rows.length ? rows.map(p=>itemRow(p, p.r)).join('') : conds.length ? '' : `<div class="empty">조건에 맞는 제품이 없어요. 필터를 하나 풀어보세요.</div>`) + relaxHTML(rows, conds);
+}
+/* 결과가 0~2개면: 조건 하나씩 풀었을 때 개수 + 조건 하나만 빼고 맞는 제품 */
+function relaxHTML(rows, conds){
+  if(rows.length>2 || !conds.length) return '';
+  const opts = conds.map((c,i)=>({i, lab:c.lab, n:P.filter(p=>conds.every((d,j)=>j===i||d.t(p))).length})).filter(o=>o.n>rows.length).sort((a,b)=>b.n-a.n);
+  const near = conds.length<2 ? [] : P.filter(p=>!rows.includes(p) && !p.soldout).map(p=>({p, miss:conds.filter(c=>!c.t(p))})).filter(x=>x.miss.length===1).sort((a,b)=>a.p.r-b.p.r).slice(0,4);
+  return `<div class="relax"><p><b>조건에 맞는 제품이 ${rows.length?rows.length+'개뿐이에요':'없어요'}.</b>${opts.length?' 조건을 하나 풀어 보세요.':''}</p>${opts.length?`<div class="chips">${opts.map(o=>`<button class="chip" type="button" data-relax="${o.i}">'${esc(o.lab)}' 풀면 ${o.n}개</button>`).join('')}</div>`:''}</div>`
+    + (near.length ? `<h4 class="near-h">조건 하나만 빼고 맞는 제품</h4>` + near.map(x=>itemRow(x.p, x.p.r, `'${esc(x.miss[0].lab)}' 조건만 안 맞아요`)).join('') : '');
 }
 $('#view-all').addEventListener('click', e=>{
+  const rx = e.target.closest('[data-relax]');
+  if(rx){ const c = CONDS[+rx.dataset.relax]; if(!c) return; track('filter_relax', {filter:c.lab}); c.off(); renderCatalog(); return; }
   const b = e.target.closest('.filters .chip'); if(!b) return;
   const g = b.parentElement.id, v = b.dataset.v;
   track('filter_use', {filter:g.slice(2), value:v});
@@ -1335,7 +1379,7 @@ function openDetail(r){
 }
 document.addEventListener('click', e=>{
   const a = e.target.closest('a[href]'), bp = a && P.find(x=>buyUrl(x)===a.getAttribute('href'));
-  if(bp) track('coupang_click', {product_name:bp.n, rank:bp.r, affiliate:bp.aff?'yes':'no', place:a.closest('#detail')?'detail':a.closest('#cmp')?'compare':a.closest('#results')?'recommend':a.closest('#catalog')?'catalog':'other'});
+  if(bp) track('coupang_click', {product_name:bp.n, rank:bp.r, affiliate:bp.aff?'yes':'no', place:a.closest('#detail')?'detail':a.closest('#cmp')?'compare':a.closest('#results')?'recommend':a.closest('#catalog')?'catalog':'other', from:a.classList.contains('go')?'card':'button'});
   const lk = e.target.closest('[data-like]'); if(lk){ toggleLike(lk.dataset.like); return; }
   if(e.target.closest('#likebar-go')){ F.flags = ['like','low']; if(typeof track==='function') track('likebar_open'); renderCatalog(); showTab('all'); return; }
   const t = e.target.closest('[data-cmp]'); if(t){ toggleCmp(t.dataset.cmp); return; }
@@ -1354,6 +1398,11 @@ $('#tab-rec').addEventListener('click', ()=>{ track('tab_view', {tab:'rec'}); sh
 $('#tab-all').addEventListener('click', ()=>{ track('tab_view', {tab:'all'}); showTab('all'); });
 $('#ask-go').addEventListener('click', ()=>{ track('tab_view', {tab:'rec', from:'ask'}); showTab('rec'); scrollTo({top:0}); });
 if(location.hash==='#rec') showTab('rec');
+addEventListener('load', ()=>{  /* 원본 사진(imgs.js, 약 1.4MB)은 화면이 다 뜬 뒤 받아서 저화질 사진과 바꿈 */
+  const s = document.createElement('script'); s.src = 'imgs.js';
+  s.onload = ()=>{ IMGS = window.PP_IMGS || {}; document.querySelectorAll('img[data-full]').forEach(i=>{ const u = IMGS[i.dataset.full]; if(u){ i.src = u; i.removeAttribute('data-full'); } }); };
+  document.head.appendChild(s);
+});
 
 /* 사진에 마우스를 올리면 육각형 능력치 (품절 제외, 처음 올릴 때 그림) */
 document.addEventListener('mouseover', e=>{
