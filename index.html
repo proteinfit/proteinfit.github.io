@@ -239,6 +239,11 @@ footer span{display:block;margin-bottom:4px}
 @media (hover:hover){.item.go:hover .t{text-decoration:underline}}
 .item.info{padding-top:2px}
 .item .star1{color:var(--star)}
+.iacts{display:flex;gap:6px;margin:0 10px 10px}
+.iacts .cmp-tg{flex:1;margin:0;min-width:0}
+.iacts .like-tg{position:static;flex:none}
+.det-tg{color:var(--ink)}
+@media (max-width:640px){.iacts{margin:0 8px 8px;gap:4px}}
 .th-low{position:absolute;left:0;right:0;bottom:0;pointer-events:none}
 .th-low .lowb{display:block;width:100%;margin:0;border-radius:0;text-align:center;font-size:12px;padding:3px 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .th-low .lowb.drop{background:var(--panel);box-shadow:none;border-top:1px solid var(--accent)}
@@ -1131,10 +1136,9 @@ function itemRow(p, lead, note){
     ${u?'':head}
     <span class="price">${p.price==null?'가격 확인 불가':Math.round(p.price).toLocaleString('ko-KR')+'<small>원</small>'+(p.servings?`<span class="sv">${p.servings}회분</span>`:'')}</span>
     <span class="unit">${p.perServ!=null||p.sp!=null?`<span class="nw">1회 <b class="sc">${p.perServ!=null?won(p.perServ):'가격 확인 불가'}</b></span> <span class="nw">(단백질 <b class="pg">${p.sp!=null?p.sp+'g':'확인 불가'}</b>)</span>`:'1회 정보 확인 불가'}</span>
-    <span class="rate">${p.rating==null?'평점 없음 ':`<b class="star1">★</b>${p.rating} `}(${p.rev.toLocaleString('ko-KR')})${p.taste!=null?` · 맛 ${pctS(p.taste)}`:''}</span>
+    <span class="rate">${p.rating==null?'평점 없음 ':`<b class="star1">★</b>${p.rating} `}(${p.rev.toLocaleString('ko-KR')})${p.taste!=null?` · 맛있음 ${pctS(p.taste)}`:''}</span>
     ${cardTags(p)}${note?`<span class="why1">${note}</span>`:''}
-    <span class="more-d">자세히 ›</span>
-  </button>${likeBtn(p)}${cmpBtn(p,'cmp-tg')}</div>`;
+  </button><div class="iacts"><button class="cmp-tg det-tg" type="button" data-detail="${p.r}">자세히</button>${cmpBtn(p,'cmp-tg')}${likeBtn(p)}</div></div>`;
 }
 function summaryHTML(pool, w, moved){
   const WHY = {
