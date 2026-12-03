@@ -1630,6 +1630,17 @@ $('#sheet').addEventListener('pointermove', histHover); $('#sheet').addEventList
 if(PUSH_OK){ navigator.serviceWorker.register('sw.js').catch(()=>{}); $('#ft-push').hidden = false; }
 if(new URLSearchParams(location.search).get('low')==='1') F.flags = ['like','low'];
 update(); renderCatalog(); refreshCmp(); likeBar(); renderLike();
+/* 홈 화면 앱(아이폰 등)은 다시 열어도 예전 화면을 그대로 보여 줌 → 화면으로 돌아올 때 새로 배포됐는지 확인해서 바뀌었으면 새로 불러옴 (2026-12-04) */
+if(location.hostname==='proteinfit.github.io'){
+  const stamp = () => Promise.all(['./','data.js'].map(u=>fetch(u, {method:'HEAD', cache:'no-cache'}).then(r=>r.ok ? (r.headers.get('last-modified')||r.headers.get('etag')||'') : '').catch(()=>''))).then(a=>a.join('|'));
+  let STAMP = null, CHECKED = Date.now();
+  stamp().then(v=>{ STAMP = v; });
+  document.addEventListener('visibilitychange', ()=>{
+    if(document.visibilityState!=='visible' || STAMP==null || Date.now()-CHECKED < 60000) return;
+    CHECKED = Date.now();
+    stamp().then(v=>{ if(v && STAMP && v.replace(/\|/g,'') && v!==STAMP) location.reload(); });
+  });
+}
 })();
 </script>
 
