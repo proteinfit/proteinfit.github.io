@@ -34,7 +34,7 @@ button,input,select{font:inherit;color:inherit}
 
 /* 상단 바 */
 header.top{background:linear-gradient(180deg,#161210,#110E0C);border-bottom:1px solid var(--line)}
-.hero{margin:0;height:clamp(110px,14vw,190px);background:#120F0D url(banner.jpg) center/cover no-repeat;border-bottom:1px solid var(--line);box-shadow:inset 0 -24px 30px -20px rgb(0 0 0 / .8)}
+.hero{margin:0;width:100%;aspect-ratio:1600/234;max-height:234px;background:#120F0D url(banner.jpg) center/contain no-repeat;border-bottom:1px solid var(--line);box-shadow:inset 0 -24px 30px -20px rgb(0 0 0 / .8)}
 .hero span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .util{font-size:12px;color:var(--muted);border-bottom:1px solid var(--line)}
 .util .in{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 14px;padding-block:6px}
@@ -361,7 +361,6 @@ thead .rk.na{display:block;font-size:11px;color:var(--muted);font-weight:400;mar
   .stamp span:not(:first-child){display:none}
   .util .in{padding-block:4px}
   .util{font-size:10px}
-  .hero{height:72px}
   section[role=tabpanel]{margin-top:8px}
   section[role=tabpanel]{padding-top:10px}
   .askbar{flex-wrap:nowrap;gap:10px;padding:10px 12px;margin-bottom:10px;font-size:13px}
