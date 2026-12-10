@@ -61,8 +61,8 @@ section[role=tabpanel]{padding-top:14px}
 .rec{max-width:900px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
 .askbar{display:flex;align-items:center;gap:14px;width:100%;margin-bottom:16px;padding:16px 18px;background:linear-gradient(100deg,var(--cta1),var(--cta2) 60%,var(--cta1));color:var(--cta-ink);border:0;border-radius:10px;text-align:left;cursor:pointer;font-size:15px;box-shadow:0 6px 22px rgb(var(--glow) / .35);transition:transform .12s,box-shadow .12s}
 /* 분야별 S티어 (2026-12-10): 맞춤 추천 배너 옆 */
-.askrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:12px;align-items:stretch;margin-bottom:16px}
-.askrow .askbar{margin-bottom:0;flex-wrap:wrap;align-content:center}
+.askrow{display:grid;grid-template-columns:minmax(0,.75fr) minmax(0,2fr);gap:12px;align-items:center;margin-bottom:16px}
+.askrow .askbar{margin-bottom:0;flex-wrap:wrap;align-content:center;gap:8px 10px;padding:12px 14px;font-size:13px}.askrow .askbar b{font-size:15px}.askrow .askbar .ava{width:34px;height:34px;font-size:14px}.askrow .askgo{padding:7px 14px;font-size:14px}
 .askrow .askgo{margin-left:0}
 .stier{background:var(--panel);border:1px solid var(--accent);border-radius:10px;padding:10px 12px;min-width:0}
 .st-head{display:flex;align-items:baseline;gap:8px;margin-bottom:8px}
@@ -493,7 +493,7 @@ footer{margin-top:24px;font-size:12px;color:var(--muted)}
 
 
   <section id="view-all" role="tabpanel" aria-labelledby="tab-all">
-    <div class="askrow"><button class="askbar" type="button" id="ask-go"><span class="ava" aria-hidden="true">헬</span><span><b>뭘 골라야 할지 모르겠다면?</b> <span class="ask-sub">질문 몇 개에 답하면 헬과장이 골라드려요</span></span><span class="askgo">맞춤 추천 받기 ›</span></button>
+    <div class="askrow"><button class="askbar" type="button" id="ask-go"><span class="ava" aria-hidden="true">헬</span><span><b>뭘 골라야 할지 모르겠다면?</b> <span class="ask-sub">질문 몇 개로 딱 맞는 보충제 찾아줘요.</span></span><span class="askgo">맞춤 추천 받기 ›</span></button>
     <div class="stier" id="stier" hidden><div class="st-head"><b>분야별 S티어</b><span title="리뷰 100개 이상이고 맛 정보가 있는 일반 단백질 보충제(게이너·식사대용·품절 제외) 중에서 골라요. 복합성·WPC·WPI는 단백질 비율·20g당 가격·맛·인기를 합친 점수 1위, 가성비는 20g당 가격, 맛은 맛 만족도 1위예요. 매일 바뀐 가격·순위로 다시 계산해요.">리뷰 100개 이상 · 매일 다시 계산 ⓘ</span></div><div class="st-list" id="st-list"></div></div></div>
     <form class="sbar" id="sbar" role="search">
       <input class="search" id="q-search" type="search" placeholder="상품명·브랜드·원료 검색 (예: WPI, 옵티멈, 완두)" aria-label="제품 검색">
