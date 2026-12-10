@@ -1549,8 +1549,10 @@ function qhistHTML(p){
   if(!p.qhs && !(p.qh && p.qh.length)) return '';
   const head = `<h4>회수·부적합 이력 <span class="rk">${p.qhd?`공식 기록 확인일 ${esc(p.qhd)}`:''}</span></h4>`;
   if(p.qh && p.qh.length) return head + `<ul class="qhist">${p.qh.map(h=>`<li><b>${esc(h.d||'날짜 미상')} · ${esc(h.k||'')}</b>${h.c?` — ${esc(h.c)}`:''}${h.res?`<br><span class="rk">해소 여부: ${esc(h.res)}</span>`:''}${safeU(h.u)?` <a href="${esc(h.u)}" target="_blank" rel="noopener">공식 출처</a>`:''}</li>`).join('')}</ul><p class="cov">식품의약품안전처 공개 기록(식품안전나라·수입식품정보마루) 그대로예요. 과거 기록이라 지금 판매 중인 제품과 다를 수 있어요.</p>`;
-  if(p.qhs==='이력 없음') return head + '<p>식품안전나라·수입식품정보마루에서 이 제품의 회수·판매중지·수거검사 부적합 기록을 찾지 못했어요.</p>';
-  return head + `<p>${esc(p.qhs)}${p.qhn?` · ${esc(p.qhn)}`:''}</p>`;
+  const nt = p.qhn ? ` ${esc(p.qhn)}` : '';
+  if(p.qhs==='이력 없음') return head + `<p>식품의약품안전처 공개 기록(식품안전나라·수입식품정보마루)에서 이 제품의 회수·판매중지·부적합 기록을 찾지 못했어요.${nt}</p>`;
+  if(p.qhs==='공개 목록 기록 없음') return head + `<p>식품의약품안전처 공개 회수·판매중지·부적합·행정처분 목록에는 이 제품 기록이 없어요.${nt}</p>`;
+  return head + `<p>${esc(p.qhs)}${nt}</p>`;
 }
 const QD = [['제3자 인증',25],['성적서 공개',20],['아미노산 조성',15],['표시 정확도',15],['중금속',10],['미생물',5],['원료 출처',5],['회수 이력 없음',5]];
 const GRADE = {A:'A · 쿠팡 판매품 라벨에서 직접 확인',B:'B · 같은 맛 해외 공식 라벨',C:'C · 다른 맛·버전 라벨 (값이 다를 수 있음)',D:'D · 핵심값 일부 확인 불가'};
