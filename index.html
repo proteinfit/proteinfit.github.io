@@ -1037,6 +1037,7 @@ function hexDefault(){
 let HXS = {edited:false, v:null};
 try{ const s = JSON.parse(localStorage.getItem('ppick-hex')||'null'); if(s && s.edited && s.v){ const d = hexDefault(); HXS = {edited:true, v:Object.fromEntries(HK.map(k=>[k, Number.isFinite(+s.v[k]) ? Math.max(0, Math.min(5, Math.round(+s.v[k]))) : d[k]]))}; } }catch(e){}
 const curHW = () => HXS.edited ? HXS.v : hexDefault();
+const cheapOrd = () => A.bud==='cheap' && !HXS.edited;  /* '저렴할수록 좋아'는 1회 가격 싼 순. 원하는 능력치를 직접 바꾸면 적합도 순으로 (2026-12-10 CHOI: 능력치를 바꿔도 순위가 안 바뀜) */
 const hexPref = () => A.src==='plant' ? 'p' : A.src==='animal' ? 'a' : null;
 const hexTarget = () => HK.map(k=>curHW()[k]);
 function hexFit(p){
@@ -1050,7 +1051,7 @@ function hexCustomHTML(){
   const hw = curHW(), t = hexTarget(), labs = ['유당 부담 적음','가격','맛','단백질 함량','첨가물 적음', A.src==='plant' ? '식물성 함유' : '동물성 함유', '인기', A.goal==='bulk' ? '칼로리 높음' : '칼로리 적음'], n = HK.length;
   const handles = t.map((v,i)=>{ const [x,y] = hxPt(i, HX.R*v/5, n); return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="7" fill="var(--warn)" stroke="var(--panel)" stroke-width="2"/>`; }).join('');
   return `<h3>마지막으로, 원하는 능력치를 그려 주세요</h3>
-    <p class="wnote">답변과 세부 조정을 바탕으로 모양을 미리 그려 뒀어요. 꼭짓점을 끌거나 아래 −/＋로 바꾸면 추천이 바로 바뀌어요. 이 모양을 많이 채우는 제품일수록 위로 올라가요(0이면 그 능력치는 보지 않음).</p>
+    <p class="wnote">답변과 세부 조정을 바탕으로 모양을 미리 그려 뒀어요. 꼭짓점을 끌거나 아래 −/＋로 바꾸면 추천이 바로 바뀌어요. 이 모양을 많이 채우는 제품일수록 위로 올라가요(0이면 그 능력치는 보지 않음).${cheapOrd()?' 지금은 ‘저렴할수록 좋아’를 골라서 1회 가격 싼 순이에요. 능력치를 바꾸면 이 모양을 채우는 순서로 바뀌어요.':''}</p>
     <svg class="hex hexc-svg" id="hexc-svg" viewBox="-30 0 360 262" role="img" aria-label="원하는 능력치: ${esc(labs.map((l,i)=>`${l} ${t[i]}`).join(', '))}">${hexGrid(n)}<polygon points="${hxPts(t)}" fill="var(--warn)" fill-opacity=".14" stroke="var(--warn)" stroke-width="2" stroke-dasharray="5 4" stroke-linejoin="round"/>${handles}${hexLabels(labs, t, 'var(--warn)')}</svg>
     <div class="hx-rows">${HK.map((k,i)=>`<div class="hx-row"><span>${labs[i]}</span><button type="button" class="hx-b" data-hx="${k}" data-d="-1" aria-label="${labs[i]} 낮추기"${hw[k]<=0?' disabled':''}>−</button><b class="num">${hw[k]}</b><button type="button" class="hx-b" data-hx="${k}" data-d="1" aria-label="${labs[i]} 높이기"${hw[k]>=5?' disabled':''}>＋</button></div>`).join('')}</div>
     ${HXS.edited?'<button class="reset" type="button" id="hx-reset">답변 기준으로 되돌리기</button>':''}`;
@@ -1229,7 +1230,7 @@ function card(x,i){
     <div class="acts">
       ${buyUrl(p)?`<a class="btn pri" href="${esc(buyUrl(p))}" target="_blank" rel="${buyRel(p)}">쿠팡에서 보기</a>`:''}
       <button class="btn" type="button" data-detail="${p.r}">자세히</button>
-      ${cmpBtn(p,'btn cmp-b')}
+      ${cmpBtn(p,'btn cmp-b')}${likeBtn(p,'btn like-b')}
     </div>
   </article>`;
 }
@@ -1274,7 +1275,7 @@ function summaryHTML(pool, w, moved){
   const conds = [A.alg.includes('milk')?'우유 알레르기: 유제품 제외':null, A.alg.includes('soy')?'콩 알레르기: 대두 제외':null,
     lacOn()?(A.lac==='very'?'WPI 99% 이상·식물성':'주원료 WPI·식물성'):null,
     {animal:'동물성 단백질만',plant:'식물성 단백질만(원재료에 우유 없음)',mix:'복합성(동물성+식물성)'}[A.src]||null,
-    A.flav!=='any'?A.flav+' 맛 우선':null, A.bud==='cheap'?'저렴한 순':null,
+    A.flav!=='any'?A.flav+' 맛 우선':null, cheapOrd()?'저렴한 순':null,
     A.ext.includes('cert')?'제3자 인증':null, A.ext.includes('nowarn')?'제품명 과장·첨가 경고 없음':null, A.ext.includes('single')?'단품':null, ...A.ext.filter(k=>EXTF[k]).map(k=>EXTN[k])].filter(Boolean);
   const avg = (arr,k)=>{ const v = arr.map(x=>x.p[k]).filter(x=>x!=null); return v.length? v.reduce((a,b)=>a+b,0)/v.length : null; };
   const t3 = pool.slice(0,3);
@@ -1339,7 +1340,7 @@ function renderResults(){
   const w = weights();
   /* '저렴할수록 좋아'면 1회 가격 싼 순(계산 불가·1회 단백질 15g 미만은 뒤로, 같으면 적합도), 아니면 적합도 순 */
   const pk = x => x.p.perServ==null ? Infinity : (x.p.sp!=null && x.p.sp<15 ? 1e9 : 0) + x.p.perServ;
-  const ord = A.bud==='cheap' ? (a,b)=>pk(a)-pk(b) || b.s-a.s : (a,b)=>b.s-a.s;
+  const ord = cheapOrd() ? (a,b)=>pk(a)-pk(b) || b.s-a.s : (a,b)=>b.s-a.s;
   let pool = P.filter(eligible).map(p=>{ const o = Object.assign({p}, score(p,w)); o.base = o.s; o.hex = hexFit(p); if(o.hex!=null) o.s = .5*o.s + .5*o.hex; return o; }).sort(ord);  /* 최종 적합도 = 지표 점수와 원하는 능력치 충족도의 평균 */
   /* 원하는 맛을 고르면 그 맛 제품을 먼저 보여주고, 나머지(다른 맛·맛 미확인)는 뒤로 */
   if(A.flav!=='any'){ pool.forEach(x=>x.flavHit = x.p.flav.includes(A.flav)); pool = pool.filter(x=>x.flavHit).concat(pool.filter(x=>!x.flavHit)); }
@@ -1354,7 +1355,7 @@ function renderResults(){
   if(A.flav!=='any') for(let i=picks.length-1;i>=0;i--){ if(picks[i].flavHit) continue; const j = rest.findIndex(x=>x.flavHit); if(j<0) break; const h = rest.splice(j,1)[0]; h.div = null; rest.unshift(picks[i]); picks[i] = h; }
   picks.sort((a,b)=>(b.flavHit?1:0)-(a.flavHit?1:0) || ord(a,b)); rest.sort((a,b)=>(b.flavHit?1:0)-(a.flavHit?1:0) || ord(a,b));
   const ranked = picks.concat(rest);
-  const desc = [GOALN[A.goal], lacOn()?(A.lac==='very'?'유당 최소(WPI 99%·식물성)':'유당 부담 적게(WPI·식물성)'):null, A.flav!=='any'?A.flav+' 맛':null, A.bud==='cheap'?'저렴한 순':null].filter(Boolean).join(' · ');
+  const desc = [GOALN[A.goal], lacOn()?(A.lac==='very'?'유당 최소(WPI 99%·식물성)':'유당 부담 적게(WPI·식물성)'):null, A.flav!=='any'?A.flav+' 맛':null, cheapOrd()?'저렴한 순':null].filter(Boolean).join(' · ');
   if(!pool.length){
     $('#fab-n').textContent = '조건에 맞는 제품 없음'; setTimeout(fabUpdate, 0);
     el.innerHTML = `<div class="res-head"><h2>조건에 맞는 제품이 없어요</h2></div>
