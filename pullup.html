@@ -1,0 +1,260 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>풀업 루틴 · 헬과장</title>
+<meta name="description" content="풀업 최대 개수를 입력하면 암스트롱 풀업 프로그램을 내 수준에 맞게 조정해 드려요.">
+<meta name="theme-color" content="#0D0B0A"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png">
+<script>
+/* 방문 분석: index.html과 같은 설정 (공개 사이트에서만 켜짐) */
+window.dataLayer = window.dataLayer || []; function gtag(){ dataLayer.push(arguments); }
+(function(){ var GA = 'G-18K1P7PCM1';
+  if(location.hostname !== 'proteinfit.github.io') return;
+  var s = document.createElement('script'); s.async = true; s.src = 'https://www.googletagmanager.com/gtag/js?id=' + GA; document.head.appendChild(s);
+  gtag('js', new Date()); gtag('config', GA);
+})();
+</script>
+<style>
+:root{--bg:#0D0B0A;--panel:#181513;--ink:#F2EFEC;--muted:#A49D96;--line:#2E2925;--rule:#40392F;--accent:#D6A85C;--accent-ink:#1A140E;--accent-soft:#2A2116;--good:#5FD08A;--good-soft:#13291C;--warn:#F2AA4C;--warn-soft:#2E220F;
+  --f-body:"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",-apple-system,BlinkMacSystemFont,sans-serif;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(1200px 520px at 50% 0,#2A221D 0,rgb(42 34 29 / 0) 70%) no-repeat,var(--bg);color:var(--ink);font:15px/1.6 var(--f-body);
+  padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
+main{max-width:760px;margin:0 auto;padding:16px 16px 72px}
+a{color:var(--accent)}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.num{font-variant-numeric:tabular-nums}
+.back{display:inline-block;font-size:13px;color:var(--muted);text-decoration:none;margin-bottom:8px}
+.back:hover{color:var(--ink)}
+h1{font-size:24px;margin:4px 0 4px}
+h2{font-size:17px;margin:0 0 8px}
+h3{font-size:15px;margin:0}
+p{margin:0 0 8px}
+.sub{color:var(--muted);margin-bottom:16px}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:16px;margin-bottom:14px}
+.inrow{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.inrow label{font-weight:700}
+.field{display:flex;border:2px solid var(--accent);border-radius:6px;background:#100D0B;height:48px;width:150px}
+.field input{flex:1;min-width:0;border:0;background:none;padding:0 12px;font-size:20px;font-weight:700;text-align:right}
+.field input:focus{outline:none}
+.field span{align-self:center;padding:0 12px 0 4px;color:var(--muted)}
+.btn{border:0;border-radius:6px;background:linear-gradient(180deg,#D9AD62,#A57A36);color:var(--accent-ink);font-weight:800;padding:0 18px;height:48px;cursor:pointer}
+.btn.ghost{background:var(--accent-soft);color:var(--accent);border:1px solid var(--rule);height:38px;font-weight:700;font-size:14px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
+.stat{background:#100D0B;border:1px solid var(--line);border-radius:6px;padding:10px;text-align:center}
+.stat b{display:block;font-size:22px;color:var(--accent)}
+.stat small{color:var(--muted);font-size:12px}
+.note{border-radius:6px;padding:10px 12px;font-size:14px;margin-top:12px}
+.note.warn{background:var(--warn-soft);color:var(--warn);border:1px solid #5A421C}
+.note.good{background:var(--good-soft);color:var(--good);border:1px solid #23523A}
+.note.info{background:#100D0B;color:var(--muted);border:1px solid var(--line)}
+.days{display:flex;gap:6px;overflow-x:auto;margin-bottom:10px}
+.day{flex:none;background:var(--panel);border:1.5px solid var(--rule);border-radius:8px;padding:8px 14px;font-weight:700;color:var(--muted);cursor:pointer}
+.day[aria-selected="true"]{color:var(--ink);border-color:var(--accent);background:#251D13}
+.dhead{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+.tag{font-size:12px;color:var(--accent);background:var(--accent-soft);border:1px solid var(--rule);border-radius:99px;padding:2px 10px;white-space:nowrap}
+.morning{font-size:14px;color:var(--muted);border-top:1px dashed var(--rule);margin-top:14px;padding-top:10px}
+.sets{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 4px}
+.set{min-width:74px;background:#100D0B;border:1.5px solid var(--rule);border-radius:8px;padding:8px 10px;text-align:center;cursor:pointer}
+.set b{display:block;font-size:18px}
+.set small{display:block;color:var(--muted);font-size:11px;line-height:1.3}
+.set.done{border-color:var(--good);background:var(--good-soft)}
+.set.done b{color:var(--good)}
+.grip{font-size:13px;color:var(--muted);margin:10px 0 0}
+.choose{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.choose button{background:#100D0B;border:1.5px solid var(--rule);border-radius:6px;padding:6px 12px;cursor:pointer;font-size:14px}
+.choose button[aria-pressed="true"]{border-color:var(--accent);color:var(--accent)}
+.timer{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:#251D13;border:1.5px solid var(--accent);border-radius:99px;padding:10px 12px 10px 20px;display:flex;gap:12px;align-items:center;box-shadow:0 8px 30px rgb(0 0 0 / .6);z-index:10}
+.timer b{font-size:22px;color:var(--accent);min-width:56px;text-align:center}
+.timer button{border:0;background:var(--accent-soft);color:var(--accent);border-radius:99px;padding:6px 12px;cursor:pointer;font-weight:700}
+ul.rules{margin:0;padding-left:20px;font-size:14px;color:var(--muted)}
+ul.rules li{margin-bottom:4px}
+footer{font-size:12px;color:var(--muted);margin-top:24px;line-height:1.7}
+[hidden]{display:none!important}
+</style></head>
+<body><main>
+<a class="back" href="./">← 헬과장 프로틴 비교로</a>
+<h1>💪 풀업 루틴 자동 조정</h1>
+<p class="sub">풀업 최대 개수를 입력하면 암스트롱 풀업 프로그램을 내 수준에 맞게 맞춰 드려요. 주 5일(월~금), 주말은 쉬어요.</p>
+
+<section class="box">
+  <form id="f" class="inrow" autocomplete="off">
+    <label for="max">풀업 최대 개수</label>
+    <div class="field"><input id="max" type="number" inputmode="numeric" min="0" max="60" step="1" placeholder="0" required><span>개</span></div>
+    <button class="btn" type="submit">루틴 만들기</button>
+  </form>
+  <div id="summary" hidden>
+    <div class="stats">
+      <div class="stat"><b class="num" id="s-max">-</b><small>최대 개수</small></div>
+      <div class="stat"><b class="num" id="s-tc">-</b><small>트레이닝 개수</small></div>
+      <div class="stat"><b class="num" id="s-week">-</b><small>진행 주차</small></div>
+    </div>
+    <div id="msg"></div>
+  </div>
+</section>
+
+<section class="box" id="plan" hidden>
+  <div class="days" role="tablist" id="days"></div>
+  <div id="daybody"></div>
+  <div class="morning">☀️ <b>아침 루틴 (5일 모두)</b>: 푸시업 최대 개수로 3세트. 세트 사이는 숨이 돌아올 만큼 쉬어요.</div>
+</section>
+
+<section class="box" id="week" hidden>
+  <h2>이번 주 마무리</h2>
+  <p style="font-size:14px;color:var(--muted)">4일차에 트레이닝 개수로 9세트를 모두 해냈다면 다음 주에 1개 올려요. 2~4주마다 최대 개수를 다시 재서 입력하면 루틴이 새로 맞춰져요.</p>
+  <div class="inrow" style="margin-top:10px">
+    <button class="btn ghost" type="button" id="next-up">9세트 성공 → 다음 주 +1개</button>
+    <button class="btn ghost" type="button" id="next-same">다음 주로 (개수 유지)</button>
+  </div>
+</section>
+
+<details class="box">
+  <summary><b>프로그램 규칙과 계산 방법</b></summary>
+  <ul class="rules" style="margin-top:10px">
+    <li><b>트레이닝 개수</b> = 최대 개수의 40%(반올림, 최소 1개). 예: 최대 5개 → 2개, 최대 10개 → 4개.</li>
+    <li><b>1일차 피라미드</b>: 1개, 2개, 3개…로 한 개씩 늘려요. 쉬는 시간은 직전 세트 개수 × 10초. 실패하면 마지막으로 최대 개수 1세트를 더 해요.</li>
+    <li><b>2일차 그립 변형</b>: 트레이닝 개수로 9세트(오버핸드 3, 언더핸드 좁게 3, 와이드 3), 세트 사이 60초.</li>
+    <li><b>3일차 최대 반복</b>: 최대 개수로 5세트, 세트 사이 90초. 화면의 예상 개수는 피로를 감안한 참고값이에요.</li>
+    <li><b>4일차 트레이닝 세트</b>: 트레이닝 개수로 실패할 때까지, 최대 9세트, 세트 사이 60초. 9세트를 모두 하면 다음 주 +1개.</li>
+    <li><b>5일차</b>: 1~4일차 중 가장 힘들었던 날을 한 번 더 해요.</li>
+    <li>최대 개수가 0~2개라면 정자세 풀업 대신 네거티브(내려오기)·밴드 보조 풀업으로 근력을 먼저 쌓아요.</li>
+    <li>세트 칸을 누르면 완료로 표시되고 휴식 타이머가 시작돼요. 입력값과 진행 상황은 이 브라우저에만 저장돼요.</li>
+  </ul>
+</details>
+
+<footer>이 루틴은 일반적인 운동 정보이며 의학적 조언이 아니에요. 어깨·팔꿈치 통증이 있거나 부상이 있다면 전문가와 상의하세요. 통증이 느껴지면 바로 멈추세요.</footer>
+</main>
+
+<div class="timer" id="timer" hidden role="status" aria-live="polite"><span>휴식</span><b class="num" id="t-left">0:00</b><button type="button" id="t-skip">건너뛰기</button></div>
+
+<script>
+const $ = s => document.querySelector(s);
+const KEY = 'pullup.v1';
+const DAY3_FACTORS = [1, .8, .65, .6, .45];
+let st = load();
+
+function load(){ try { return JSON.parse(localStorage.getItem(KEY)) || null; } catch(e){ return null; } }
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(st)); } catch(e){} }
+function track(name, p){ try { gtag('event', name, p||{}); } catch(e){} }
+
+/* 최대 개수 → 트레이닝 개수 (40%, 반올림, 최소 1) */
+function trainingCount(max){ return Math.max(1, Math.round(max * 0.4)); }
+/* 3일차 예상 개수: 최대 5개면 5,4,3,3,2 */
+function day3Expect(max){ return DAY3_FACTORS.map(f => Math.max(1, Math.round(max * f - 0.01))); }
+function fmt(sec){ return Math.floor(sec/60) + ':' + String(sec%60).padStart(2,'0'); }
+function esc(s){ return String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+
+function setup(max){
+  st = {max, tc: trainingCount(max), week: 1, day: 1, hardest: 3, done: {}};
+  save(); render();
+}
+
+/* 각 날의 세트 구성: {reps(표시), sub(설명), rest(초)} */
+function daySets(day){
+  const {max, tc} = st;
+  const low = max <= 2;
+  if(low){
+    if(day === 1) return {title:'네거티브 풀업', tag:'5세트 · 휴식 90초', desc:'점프하거나 의자를 딛고 턱을 봉 위로 올린 뒤, 3~5초에 걸쳐 천천히 내려와요.', sets:Array.from({length:5}, (_,i)=>({reps:'3회', sub:'천천히', rest:90}))};
+    if(day === 2) return {title:'밴드 보조 풀업 (그립 변형)', tag:'9세트 · 휴식 60초', desc:'밴드나 발 받침으로 몸무게를 덜어서 그립마다 3세트씩 해요.', sets:gripSets(Math.max(3, tc + 2), 60)};
+    if(day === 3) return {title:'최대 반복', tag:'5세트 · 휴식 90초', desc:'정자세 풀업을 할 수 있는 만큼 하고, 0개면 봉에 매달리기(데드행)를 최대 시간으로 해요.', sets:Array.from({length:5}, (_,i)=>({reps: max ? '최대' : '매달리기', sub: max ? '할 수 있는 만큼' : '최대 시간', rest:90}))};
+    if(day === 4) return {title:'네거티브 + 보조 풀업', tag:'최대 9세트 · 휴식 60초', desc:'네거티브 2회 + 보조 풀업 3회를 1세트로, 자세가 무너지기 전까지 해요.', sets:Array.from({length:9}, ()=>({reps:'2+3회', sub:'네거티브+보조', rest:60}))};
+  }
+  if(day === 1){
+    const steps = Math.max(1, max);
+    const sets = Array.from({length:steps}, (_,i)=>({reps:(i+1)+'개', sub:'휴식 '+((i+1)*10)+'초', rest:(i+1)*10}));
+    sets.push({reps:'최대', sub:'실패 후 마지막', rest:0});
+    return {title:'피라미드', tag:'실패할 때까지', desc:'1개부터 한 개씩 늘려요. 쉬는 시간은 직전 세트 개수 × 10초예요. 실패하면 최대 개수로 1세트를 더 하고 끝내요.', sets};
+  }
+  if(day === 2) return {title:'그립 변형 9세트', tag:tc+'개 × 9세트 · 휴식 60초', desc:'트레이닝 개수로 그립을 바꿔 가며 3세트씩 해요.', sets:gripSets(tc, 60)};
+  if(day === 3) return {title:'최대 반복 5세트', tag:'5세트 · 휴식 90초', desc:'매 세트 할 수 있는 만큼 해요. 아래 숫자는 예상치이니 더 하면 더 좋아요.', sets:day3Expect(max).map(n=>({reps:'최대', sub:'예상 '+n+'개', rest:90}))};
+  if(day === 4) return {title:'트레이닝 세트', tag:tc+'개 × 최대 9세트 · 휴식 60초', desc:'실패할 때까지 또는 9세트까지 해요. 9세트를 모두 해내면 다음 주에 1개 올려요.', sets:Array.from({length:9}, ()=>({reps:tc+'개', sub:'', rest:60}))};
+}
+function gripSets(n, rest){
+  const g = ['오버핸드','오버핸드','오버핸드','언더핸드 좁게','언더핸드 좁게','언더핸드 좁게','와이드','와이드','와이드'];
+  return g.map(x=>({reps:n+'개', sub:x, rest}));
+}
+
+function render(){
+  if(!st){ $('#summary').hidden = $('#plan').hidden = $('#week').hidden = true; return; }
+  $('#max').value = st.max;
+  $('#summary').hidden = $('#plan').hidden = $('#week').hidden = false;
+  $('#s-max').textContent = st.max + '개';
+  $('#s-tc').textContent = st.max <= 2 ? '보조' : st.tc + '개';
+  $('#s-week').textContent = st.week + '주차';
+  $('#next-up').hidden = st.max <= 2;
+  let m = '';
+  if(st.max <= 2) m = '<div class="note warn">최대 '+st.max+'개는 정자세 풀업만으로 볼륨을 채우기 어려워요. 네거티브·밴드 보조 풀업 위주로 바꿨어요. 정자세 3개가 되면 최대 개수를 다시 입력하세요.</div>';
+  else m = '<div class="note info">트레이닝 개수 <b>'+st.tc+'개</b> × 9세트 기준이에요. 3일차 예상: '+day3Expect(st.max).join(', ')+'개.</div>';
+  if(st.week > 1 && st.week % 3 === 1) m += '<div class="note good">'+(st.week-1)+'주를 채웠어요. 최대 개수를 다시 재서 입력하면 루틴이 새로 맞춰져요.</div>';
+  $('#msg').innerHTML = m;
+  renderDays();
+}
+
+function renderDays(){
+  const names = ['1일차','2일차','3일차','4일차','5일차'];
+  $('#days').innerHTML = names.map((n,i)=>'<button class="day" role="tab" aria-selected="'+(st.day===i+1)+'" data-d="'+(i+1)+'">'+n+'</button>').join('');
+  const day = st.day;
+  let actual = day, extra = '';
+  if(day === 5){
+    actual = st.hardest;
+    extra = '<p style="font-size:14px">1~4일차 중 가장 힘들었던 날을 한 번 더 해요. 어느 날이었나요?</p><div class="choose">' +
+      [1,2,3,4].map(d=>'<button type="button" data-h="'+d+'" aria-pressed="'+(st.hardest===d)+'">'+d+'일차</button>').join('') + '</div>';
+  }
+  const p = daySets(actual);
+  const done = st.done[st.week+'-'+day] || [];
+  $('#daybody').innerHTML = extra +
+    '<div class="dhead"><h3>'+(day===5?'5일차 = '+actual+'일차 · ':'')+esc(p.title)+'</h3><span class="tag">'+esc(p.tag)+'</span></div>' +
+    '<p style="font-size:14px;color:var(--muted)">'+esc(p.desc)+'</p>' +
+    '<div class="sets">' + p.sets.map((s,i)=>'<button type="button" class="set'+(done.includes(i)?' done':'')+'" data-i="'+i+'" data-rest="'+s.rest+'"><small>'+(i+1)+'세트</small><b class="num">'+esc(s.reps)+'</b><small>'+esc(s.sub)+'</small></button>').join('') + '</div>' +
+    '<p class="grip">세트를 끝내면 칸을 눌러 표시하세요. 휴식 타이머가 시작돼요.</p>';
+}
+
+/* 휴식 타이머 */
+let tId = null, tEnd = 0;
+function startTimer(sec){
+  stopTimer(); if(!sec) return;
+  tEnd = Date.now() + sec*1000; $('#timer').hidden = false; tick();
+  tId = setInterval(tick, 250);
+}
+function tick(){
+  const left = Math.max(0, Math.ceil((tEnd - Date.now())/1000));
+  $('#t-left').textContent = fmt(left);
+  if(left <= 0){ stopTimer(); try { navigator.vibrate && navigator.vibrate([200,100,200]); } catch(e){} }
+}
+function stopTimer(){ clearInterval(tId); tId = null; $('#timer').hidden = true; }
+$('#t-skip').addEventListener('click', stopTimer);
+
+$('#f').addEventListener('submit', e=>{
+  e.preventDefault();
+  const v = Math.floor(Number($('#max').value));
+  if(!Number.isFinite(v) || v < 0 || v > 60){ $('#max').focus(); return; }
+  track('pullup_setup', {max:v});
+  setup(v);
+  $('#plan').scrollIntoView({behavior:'smooth', block:'start'});
+});
+$('#days').addEventListener('click', e=>{
+  const b = e.target.closest('[data-d]'); if(!b) return;
+  st.day = +b.dataset.d; save(); renderDays();
+});
+$('#daybody').addEventListener('click', e=>{
+  const h = e.target.closest('[data-h]');
+  if(h){ st.hardest = +h.dataset.h; save(); renderDays(); return; }
+  const s = e.target.closest('.set'); if(!s) return;
+  const k = st.week+'-'+st.day, i = +s.dataset.i;
+  const list = st.done[k] || (st.done[k] = []);
+  const at = list.indexOf(i);
+  if(at >= 0){ list.splice(at,1); stopTimer(); }
+  else { list.push(i); startTimer(+s.dataset.rest); }
+  save(); renderDays();
+});
+function nextWeek(up){
+  if(up && st.max > 2) st.tc += 1;
+  st.week += 1; st.day = 1; st.done = {};
+  track('pullup_next_week', {up:!!up, week:st.week});
+  save(); render(); stopTimer();
+  $('#plan').scrollIntoView({behavior:'smooth', block:'start'});
+}
+$('#next-up').addEventListener('click', ()=>nextWeek(true));
+$('#next-same').addEventListener('click', ()=>nextWeek(false));
+
+render();
+</script>
+</body></html>
