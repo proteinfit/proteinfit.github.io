@@ -61,7 +61,7 @@ section[role=tabpanel]{padding-top:14px}
 .rec{max-width:900px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
 .askbar{display:flex;align-items:center;gap:14px;width:100%;margin-bottom:16px;padding:16px 18px;background:linear-gradient(100deg,var(--cta1),var(--cta2) 60%,var(--cta1));color:var(--cta-ink);border:0;border-radius:10px;text-align:left;cursor:pointer;font-size:15px;box-shadow:0 6px 22px rgb(var(--glow) / .35);transition:transform .12s,box-shadow .12s}
 /* 분야별 S티어 (2026-12-10): 맞춤 추천 배너 옆 */
-.askrow{display:grid;grid-template-columns:minmax(0,.5fr) minmax(0,2fr);gap:12px;align-items:center;margin-bottom:16px}
+.askrow{display:grid;grid-template-columns:minmax(0,.5fr) minmax(0,2fr);gap:12px;align-items:stretch;margin-bottom:16px}
 .askrow .askbar{margin-bottom:0;flex-wrap:wrap;align-content:center;gap:4px 8px;padding:9px 12px;font-size:12px;box-shadow:0 4px 14px rgb(var(--glow) / .3)}.askrow .askbar b{font-size:14px}.askrow .askbar .ava{width:34px;height:34px;font-size:14px}.askrow .askgo{padding:7px 14px;font-size:14px}
 .askrow .askgo{margin-left:0}
 .askrow .askbar .ask-sub{display:block;margin-top:2px;font-size:12.5px;font-weight:700;text-decoration:underline;text-underline-offset:3px}
@@ -1413,12 +1413,13 @@ P.forEach(p=>{ p.srcG = srcGroup(p); });
   const pool = P.filter(p=>p.cat==='단백질 보충제' && !p.soldout && p.taste!=null && p.rev>=100 && p.p20!=null);
   const W = {dens:5,value:5,taste:4,pop:3};
   const sc = p => { let s=0, w=0; for(const k in W) if(p.m[k]!=null){ s+=W[k]*p.m[k]; w+=W[k]; } return w ? s/w : 0; };
+  const svTxt = p => p.perServ!=null && p.sp!=null ? `1회 ${won(p.perServ)} · 단백질 ${p.sp}g` : `20g당 ${won(p.p20)}`;
   const best = (L, f) => L.reduce((a,p)=>!a || f(p)>f(a) ? p : a, null);
   const picks = [
-    ['복합성', best(pool.filter(p=>/^복합/.test(p.srcG)), sc), p=>`단백질 ${pctS(p.pct)} · 20g당 ${won(p.p20)}`],
-    ['WPC', best(pool.filter(p=>p.srcG==='유청(WPC)'), sc), p=>`단백질 ${pctS(p.pct)} · 20g당 ${won(p.p20)}`],
-    ['WPI', best(pool.filter(p=>p.srcG==='유청(WPI)'), sc), p=>`단백질 ${pctS(p.pct)} · 20g당 ${won(p.p20)}`],
-    ['가성비', best(pool.filter(p=>p.perServ!=null && p.sp>=15), p=>-p.perServ), p=>`1스쿱 ${won(p.perServ)} · 단백질 ${p.sp}g`],
+    ['복합성', best(pool.filter(p=>/^복합/.test(p.srcG)), sc), svTxt],
+    ['WPC', best(pool.filter(p=>p.srcG==='유청(WPC)'), sc), svTxt],
+    ['WPI', best(pool.filter(p=>p.srcG==='유청(WPI)'), sc), svTxt],
+    ['가성비', best(pool.filter(p=>p.perServ!=null && p.sp>=15), p=>-p.perServ), svTxt],
     ['맛', best(pool, p=>p.tb), p=>`맛있음 ${pctS(p.taste)}`]
   ].filter(x=>x[1]);
   if(!picks.length) return;
