@@ -437,6 +437,8 @@ dialog::backdrop{background:rgb(0 0 0 / .5)}
 .bar .num{text-align:right;font-size:12px}
 .qhist{margin:0;padding-left:18px;font-size:13.5px;line-height:1.6}
 .qhist li{margin:4px 0}
+.qo-h{margin:10px 0 2px;font-size:13.5px}
+.qhist.qo{color:var(--muted)}
 .qtotal{display:flex;justify-content:space-between;align-items:baseline;border-top:1px solid var(--ink);margin-top:8px;padding-top:6px;font-weight:800}
 
 /* 계산 방법 */
@@ -1545,7 +1547,9 @@ function qhShort(p){
   if(p.qh && p.qh.length) return p.qh.map(h=>`${esc(h.d||'')} ${esc(h.k||'')}${h.res?` <span class="rk na">${esc(h.res)}</span>`:''}`).join('<br>');
   return p.qhs ? esc(p.qhs) : '<span class="rk na">조사 전</span>';
 }
-function qhistHTML(p){
+const qoHTML = p => !(p.qo && p.qo.length) ? '' : `<p class="qo-h"><b>같은 제조원의 다른 제품 기록</b> <span class="rk">이 제품의 기록이 아니에요</span></p><ul class="qhist qo">${p.qo.map(h=>`<li><b>${esc(h.d||'')} · ${esc(h.k||'')}</b>${h.c?` — ${esc(h.c)}`:''}${h.res?` <span class="rk">(${esc(h.res)})</span>`:''}${safeU(h.u)?` <a href="${esc(h.u)}" target="_blank" rel="noopener">공식 출처</a>`:''}</li>`).join('')}</ul>`;
+function qhistHTML(p){ const h = qhistMain(p); return h ? h + qoHTML(p) : ''; }
+function qhistMain(p){
   if(!p.qhs && !(p.qh && p.qh.length)) return '';
   const head = `<h4>회수·부적합 이력 <span class="rk">${p.qhd?`공식 기록 확인일 ${esc(p.qhd)}`:''}</span></h4>`;
   if(p.qh && p.qh.length) return head + `<ul class="qhist">${p.qh.map(h=>`<li><b>${esc(h.d||'날짜 미상')} · ${esc(h.k||'')}</b>${h.c?` — ${esc(h.c)}`:''}${h.res?`<br><span class="rk">해소 여부: ${esc(h.res)}</span>`:''}${safeU(h.u)?` <a href="${esc(h.u)}" target="_blank" rel="noopener">공식 출처</a>`:''}</li>`).join('')}</ul><p class="cov">식품의약품안전처 공개 기록(식품안전나라·수입식품정보마루) 그대로예요. 과거 기록이라 지금 판매 중인 제품과 다를 수 있어요.</p>`;
