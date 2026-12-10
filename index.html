@@ -435,6 +435,10 @@ dialog::backdrop{background:rgb(0 0 0 / .5)}
 .bar .tr{height:8px;background:var(--line);border-radius:4px;overflow:hidden}
 .bar .tr i{display:block;height:100%;background:var(--accent)}
 .bar .num{text-align:right;font-size:12px}
+.qhist{margin:0;padding-left:18px;font-size:13.5px;line-height:1.6}
+.qhist li{margin:4px 0}
+.qo-h{margin:10px 0 2px;font-size:13.5px}
+.qhist.qo{color:var(--muted)}
 .qtotal{display:flex;justify-content:space-between;align-items:baseline;border-top:1px solid var(--ink);margin-top:8px;padding-top:6px;font-weight:800}
 
 /* 계산 방법 */
@@ -499,7 +503,7 @@ footer{margin-top:24px;font-size:12px;color:var(--muted)}
             <button class="sort" type="button" data-sort="taste" aria-pressed="false">맛있어요순</button>
             <button class="sort more-s" type="button" data-sort="scoop" aria-pressed="false">1스쿱당 낮은가격순</button>
             <button class="sort more-s" type="button" data-sort="price" aria-pressed="false">판매가 낮은순</button>
-            <button class="sort more-s" type="button" data-sort="q" aria-pressed="false">품질 신뢰도순</button>
+            
             <button class="sort sort-more" type="button" id="sort-more" aria-expanded="false">더보기 ▾</button>
           </div>
         </div>
@@ -524,11 +528,11 @@ footer{margin-top:24px;font-size:12px;color:var(--muted)}
     <summary>추천 점수는 이렇게 계산해요</summary>
     <div class="mgrid">
       <div><h4>1. 조건으로 거르기</h4><p>우유·콩 알레르기, 유당, 식물성 조건은 라벨로 확인한 값만 씁니다. 우유·대두 알레르기는 함유가 ‘없음’으로 확인된 제품만 남기고, ‘같은 시설’·‘모름’·미확인 제품은 뺍니다. 원료 선호는 원재료에서 단백질 원료만 찾아 ‘동물성’(유청·카제인·우유단백·산양유 등만), ‘식물성’(대두·완두·쌀 등만), ‘복합성’(둘을 섞음)으로 나눕니다(크리머 안 카제인나트륨, 1순위가 아닌 탈지분유·유청분말, 대두 레시틴은 세지 않음). ‘식물성’은 원재료에 우유가 없는 제품(우유를 쓰는 시설에서 만든 제품 포함)만 남기며, 같은 시설 제조까지 피하려면 우유 알레르기를 함께 고르면 됩니다. 유당 조건은 ‘조금 불편해요’면 원재료 1순위(주원료)가 WPI(분리유청, 가수분해 분리유청 포함)인 제품, ‘아주 불편해요’면 그중 WPI가 원재료의 99% 이상으로 확인된 제품을 남기고, 두 경우 모두 원재료에 우유가 없는 식물성 제품(같은 시설 제조 포함)도 남깁니다(우유 알레르기나 식물성을 고르면 이미 우유가 빠져 이 조건은 쓰지 않음). 예산에서 ‘저렴할수록 좋아’를 고르면 걸러진 제품을 1회분 가격(판매가 × 1회 제공량 ÷ 총 중량, 1회 제공량은 제조사 기준이라 한 스쿱과 다를 수 있음) 싼 순으로 보여주고, 1회분 가격을 계산할 수 없거나 1회 단백질이 15g 미만인 제품은 뒤로 보냅니다. 전체 비교 조건 필터의 ‘인공감미료 없음’은 원재료 전체에 수크랄로스·아세설팜칼륨·아스파탐·사카린이 없는 제품(스테비아·에리스리톨·알룰로스는 인공감미료로 보지 않음), ‘저당·저지방’은 1회 당류 1g 이하이면서 1회 지방 2g 이하이고, 값이 확인되지 않은 제품은 빠집니다. 게이너는 벌크업에서만 추천하고, 다른 목적에서는 ‘전체 비교’에서만 보여줍니다. 근육 키우기·취침 전에서는 식사대용 제품도 뺍니다. 품절 상품은 추천에서 뺍니다.</p></div>
-      <div><h4>2. 여섯 가지 지표 비교</h4><p>단백질 함량, 20g당 가격, 맛, 품질 신뢰도, 인기도, 칼로리(같은 단백질 양에 칼로리가 적을수록 좋음, 벌크업은 1회 칼로리가 높을수록 좋음)를 <span class="n-all">100</span>개 안에서의 상대 위치(0~1)로 바꿉니다. 맛은 리뷰가 적을수록 평균 쪽으로 당겨서 리뷰 몇 개로 100%가 나온 제품이 과하게 앞서지 않게 합니다.</p></div>
-      <div><h4>3. 목적별 가중치</h4><p>목적마다 여섯 지표의 중요도를 슬라이더로 조절할 수 있고, 아래 표의 비율로 합산합니다. 조정한 값은 이 브라우저에 저장됩니다. 벌크업은 칼로리 지표를 1회 칼로리가 높을수록 좋게 보고, 취침 전은 주원료가 카제인이면 가점(우유단백은 조금 작게)을 줍니다. 원하는 맛이면 가점, 다른 맛이면 감점, ‘제품명 과장’(라벨 경고) 1건마다 감점, 쿠팡 판매 페이지에 영양정보·원재료표가 없거나 라벨 경고를 판정하지 못한 제품은 0.5건만큼 감점, 라벨 표기 문제는 감점 없이 표시만, 아미노산·콜라겐이 원재료 1~5순위에 단독 원료로 있으면 경고 1건으로 감점(복합원료 안에 있거나 6순위 이후, 표기된 함량상 소량이면 감점 없이 ‘소량’으로만 표시), 출처 등급 C·D는 소폭 감점합니다. 1회 단백질이 15g 미만인 제품은 점수에 넣지 않고 ‘확인할 점’으로만 알려줍니다.</p>
+      <div><h4>2. 다섯 가지 지표 비교</h4><p>단백질 함량, 20g당 가격, 맛, 인기도, 칼로리(같은 단백질 양에 칼로리가 적을수록 좋음, 벌크업은 1회 칼로리가 높을수록 좋음)를 <span class="n-all">100</span>개 안에서의 상대 위치(0~1)로 바꿉니다. 맛은 리뷰가 적을수록 평균 쪽으로 당겨서 리뷰 몇 개로 100%가 나온 제품이 과하게 앞서지 않게 합니다.</p></div>
+      <div><h4>3. 목적별 가중치</h4><p>목적마다 다섯 지표의 중요도를 슬라이더로 조절할 수 있고, 아래 표의 비율로 합산합니다. 조정한 값은 이 브라우저에 저장됩니다. 벌크업은 칼로리 지표를 1회 칼로리가 높을수록 좋게 보고, 취침 전은 주원료가 카제인이면 가점(우유단백은 조금 작게)을 줍니다. 원하는 맛이면 가점, 다른 맛이면 감점, ‘제품명 과장’(라벨 경고) 1건마다 감점, 쿠팡 판매 페이지에 영양정보·원재료표가 없거나 라벨 경고를 판정하지 못한 제품은 0.5건만큼 감점, 라벨 표기 문제는 감점 없이 표시만, 아미노산·콜라겐이 원재료 1~5순위에 단독 원료로 있으면 경고 1건으로 감점(복합원료 안에 있거나 6순위 이후, 표기된 함량상 소량이면 감점 없이 ‘소량’으로만 표시), 출처 등급 C·D는 소폭 감점합니다. 1회 단백질이 15g 미만인 제품은 점수에 넣지 않고 ‘확인할 점’으로만 알려줍니다.</p>
         <div class="tblwrap"><table class="wt" id="wtable"></table></div></div>
       <div><h4>4. 상위 3개 고르기</h4><p>마지막에 그린 ‘원하는 능력치’ 육각형을 제품 능력치가 얼마나 채우는지(충족도, 축마다 원하는 값까지만 셈)를 구해 위 점수와 반반으로 합친 값이 최종 적합도예요. 그 순서대로 고르되, 같은 제조원 제품은 상위 3개에 하나만 넣고 나머지는 ‘다음 후보’로 내립니다. 엑셀 ‘제조원’ 열 기준이며, 제조원을 확인하지 못한 제품은 서로 묶지 않습니다. 다음 후보에는 적합도와 가장 큰 추천 이유를 한 줄로 붙입니다.</p></div>
-      <div><h4>데이터 읽는 법</h4><p>단백질 함량은 질소량으로 계산하기 때문에, 따로 넣은 아미노산이나 콜라겐도 단백질로 잡혀요. 이런 원료가 들어간 제품은 실제 단백질이 표시보다 낮을 수 있어요. 총량의 ‘약 N회분’은 총 중량을 1회 제공량으로 나눈 값이고, 1회 제공량은 제조사가 정한 양이라 한 스쿱이 아닐 수 있어요. 품질 신뢰도는 공개 자료로 확인된 항목만 점수를 준 값이라, 낮은 점수가 품질이 나쁘다는 뜻은 아닙니다. 맛·알레르기·영양 정보는 라벨에서 확인한 값만 보여주고, 아직 확인하지 않은 제품은 ‘확인 안 됨’으로 표시합니다. 라벨 문제는 세 가지로 나눠요. ‘제품명 과장’은 제품명에 적힌 단백질(예: WPI, 아이솔레이트, 산양유)과 달리 다른 단백질이 섞이거나 앞 순위인 경우(제품명에 혼합·블렌드·복합·매트릭스를 밝혔거나, 이름이 ‘아이솔레이트’이고 섞인 단백질이 모두 분리 단백질이면 제외), ‘영양정보 미게시’는 쿠팡 판매 페이지에 정식 영양정보표나 원재료표가 없는 경우(다른 사이트 라벨로 보충한 제품 포함), ‘라벨 표기 문제’는 제품명의 숫자·단위·기준·홍보 문구가 라벨과 맞지 않는 경우예요. 주원료는 원재료 1순위이고, ‘주원료 99% 이상’은 원재료표에서 1순위 원료에 99% 이상이 적혀 있거나, 원료가 하나뿐이거나, 나머지 원료가 모두 % 표기되어 합이 1% 이하인 제품이에요(표기가 없으면 넣지 않음). 게이너·식사대용은 상품명(게이너는 단백질 30% 미만이면서 말토덱스트린 포함도)으로 나눕니다.</p></div>
+      <div><h4>데이터 읽는 법</h4><p>단백질 함량은 질소량으로 계산하기 때문에, 따로 넣은 아미노산이나 콜라겐도 단백질로 잡혀요. 이런 원료가 들어간 제품은 실제 단백질이 표시보다 낮을 수 있어요. 총량의 ‘약 N회분’은 총 중량을 1회 제공량으로 나눈 값이고, 1회 제공량은 제조사가 정한 양이라 한 스쿱이 아닐 수 있어요. 품질 참고 점수는 공개 자료로 확인된 항목만 점수를 준 값이라 추천 순위에는 넣지 않고 상세에서만 보여줘요. 회수·부적합 이력은 식품의약품안전처 공개 기록을 상세에 날짜·내용·출처와 함께 적어요. ‘인증’ 배지는 Informed Sport·Informed Choice·NSF Certified for Sport·BSCG 같은 제3자 검사 인증만 붙여요. 맛·알레르기·영양 정보는 라벨에서 확인한 값만 보여주고, 아직 확인하지 않은 제품은 ‘확인 안 됨’으로 표시합니다. 라벨 문제는 세 가지로 나눠요. ‘제품명 과장’은 제품명에 적힌 단백질(예: WPI, 아이솔레이트, 산양유)과 달리 다른 단백질이 섞이거나 앞 순위인 경우(제품명에 혼합·블렌드·복합·매트릭스를 밝혔거나, 이름이 ‘아이솔레이트’이고 섞인 단백질이 모두 분리 단백질이면 제외), ‘영양정보 미게시’는 쿠팡 판매 페이지에 정식 영양정보표나 원재료표가 없는 경우(다른 사이트 라벨로 보충한 제품 포함), ‘라벨 표기 문제’는 제품명의 숫자·단위·기준·홍보 문구가 라벨과 맞지 않는 경우예요. 주원료는 원재료 1순위이고, ‘주원료 99% 이상’은 원재료표에서 1순위 원료에 99% 이상이 적혀 있거나, 원료가 하나뿐이거나, 나머지 원료가 모두 % 표기되어 합이 1% 이하인 제품이에요(표기가 없으면 넣지 않음). 게이너·식사대용은 상품명(게이너는 단백질 30% 미만이면서 말토덱스트린 포함도)으로 나눕니다.</p></div>
     </div>
   </details>
   <footer><span id="ft-src"></span><span id="ft-push" hidden><button class="ftlink" type="button" id="push-open2">🔔 최저가 알림 설정</button> · <a class="ftlink" href="privacy.html">개인정보처리방침</a></span><span id="ft-disc" hidden>이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</span>판매가·순위·리뷰는 수집 시점 값이며 계속 바뀝니다. 단백질 보충제는 의약품이 아니며, 질환이 있거나 식단 제한이 있다면 전문가와 상의하세요. 사이트 개선을 위해 Google Analytics와 Microsoft Clarity로 개인을 알아볼 수 없는 이용 기록(방문·클릭·스크롤)을 수집합니다.</footer>
@@ -877,18 +881,20 @@ const tasteMean = (()=>{const t=P.filter(p=>p.taste!=null); return t.reduce((s,p
 P.forEach(p=>{ p.tb = p.taste==null ? null : (p.taste*p.rev + tasteMean*80)/(p.rev+80); p.lrev = Math.log10(p.rev+1);
   p.kpg = p.kcal!=null && p.sp ? p.kcal/p.sp : null; });  /* 단백질 1g당 칼로리 (같은 영양정보 표의 1회 칼로리 ÷ 1회 단백질) */
 const RMAX = Math.max(...P.map(p=>p.r));
+/* 제3자 인증 4종만 '인증' 배지 (NSF Contents Certified·HACCP·GMP는 아님) */
+const certName = c => /Informed Sport/i.test(c||'') ? 'Informed Sport' : /Informed Choice/i.test(c||'') ? 'Informed Choice' : /NSF Certified for Sport/i.test(c||'') ? 'NSF Certified for Sport' : /BSCG/.test(c||'') ? 'BSCG' : '';
 const R = { dens:prank('pct',true), value:prank('p20',false), taste:prank('tb',true), lrev:prank('lrev',true), kcal:prank('kpg',false), kcalHi:prank('kcal',true) };
 P.forEach(p=>{
   p.m = {
     dens: R.dens(p.pct),
     value: R.value(p.p20),
     taste: R.taste(p.tb),
-    trust: Math.min(1, p.q/70),
     pop: 0.5*R.lrev(p.lrev) + 0.5*(1-(p.r-1)/Math.max(1, RMAX-1)),
     kcal: R.kcal(p.kpg),
     kcalHi: R.kcalHi(p.kcal)  /* 벌크업용: 1회 칼로리가 높을수록 */
   };
-  p.cert3 = /Informed/.test(p.cert);
+  p.certB = p.certv!=null ? p.certv : certName(p.cert);  /* 공식 인증 목록에서 확인한 이름(certv)이 있으면 그것, 없으면 라벨 표기에서 */
+  p.cert3 = !!p.certB;
   p.unchk = /확인 안 함|라벨 미확인|판정 불가/.test(p.warn) || !p.warn;  /* 라벨 경고 검사를 하지 않은 제품 */
   /* 라벨 구분 (시트 값 그대로): 제품명 과장 = AE·AF 라벨 경고(제품명과 구성 불일치), 영양정보 미게시 = AW열, 라벨 표기 문제 = AX열 */
   p.mix = p.wn>0 && !BLEND_RX.test(p.n);  /* 제품명에 혼합·블렌드 등을 밝혔으면 섞여 있어도 차이로 보지 않음 */
@@ -918,8 +924,8 @@ function hexStats(p, pref, full){
   const f = pref || (p.ptype ? p.ptype.first : 'a');  /* 원하는 원료 쪽(맞춤 추천에서 동물성·식물성을 고른 경우) 또는 제품의 첫 단백 원료 쪽 */
   const kindLab = f==='p' ? '식물성 함유' : '동물성 함유';
   const kindV = !p.ptype ? null : Math.round((1 + 4*p.ptype.share[f])*10)/10;  /* 한쪽만 쓰면 5, 반대쪽만 쓰면 1 */
-  const out = [['유당 부담 적음', lac], ['가격', to5(p.m.value)], ['맛', to5(p.m.taste)], ['품질', to5(p.m.trust)], ['첨가물 적음', add], [kindLab, kindV]];
-  if(full) out.push(['단백질 함량', to5(p.m.dens)], ['인기', to5(p.m.pop)], A.goal==='bulk' ? ['칼로리 높음', to5(p.m.kcalHi)] : ['칼로리 적음', to5(p.m.kcal)]);  /* 맞춤 추천용 9축: 세부 조정의 지표 추가 */
+  const out = [['유당 부담 적음', lac], ['가격', to5(p.m.value)], ['맛', to5(p.m.taste)], ['단백질 함량', to5(p.m.dens)], ['첨가물 적음', add], [kindLab, kindV]];
+  if(full) out.push(['인기', to5(p.m.pop)], A.goal==='bulk' ? ['칼로리 높음', to5(p.m.kcalHi)] : ['칼로리 적음', to5(p.m.kcal)]);  /* 맞춤 추천용 8축: 세부 조정의 지표 추가 */
   return out;
 }
 const HX = {cx:150, cy:128, R:84};
@@ -942,7 +948,7 @@ function hexSVG(p, opt){
   const tgt = opt.target ? `<polygon points="${hxPts(opt.target)}" fill="none" stroke="var(--warn)" stroke-width="2" stroke-dasharray="5 4" stroke-linejoin="round"/>` : '';
   return `<svg class="hex" viewBox="-30 0 360 262" role="img" aria-label="${esc(st.map(([l,v])=>`${l} ${v==null?'확인 안 됨':v.toFixed(1)}`).join(', '))}">${hexGrid(n)}<polygon points="${hxPts(vals)}" fill="var(--accent)" fill-opacity=".22" stroke="var(--accent)" stroke-width="2" stroke-linejoin="round"/>${tgt}${dots}${hexLabels(st.map(x=>x[0]), vals, 'var(--accent)')}</svg>`;
 }
-const HEXNOTE = '5점 만점, 높을수록 좋아요. 가격·맛·품질은 전체 제품 안에서의 상대 위치, 유당은 원재료·락토프리 표기, 첨가물은 원재료 개수(적을수록 높음)에서 인공감미료·첨가 경고마다 1점씩 뺀 값, 함유 정도는 단백질 원료 중 그 쪽 원료가 차지하는 개수 비율이에요(한쪽만 쓰면 5).';
+const HEXNOTE = '5점 만점, 높을수록 좋아요. 가격·맛·단백질 함량은 전체 제품 안에서의 상대 위치, 유당은 원재료·락토프리 표기, 첨가물은 원재료 개수(적을수록 높음)에서 인공감미료·첨가 경고마다 1점씩 뺀 값, 함유 정도는 단백질 원료 중 그 쪽 원료가 차지하는 개수 비율이에요(한쪽만 쓰면 5).';
 
 /* ---------- quiz ---------- */
 const Q = [
@@ -953,27 +959,26 @@ const Q = [
   {id:'src', t:'원료 선호', opts:[['any','상관없음'],['animal','동물성','유청·카제인 등 동물성 단백질만'],['plant','식물성','대두·완두 등 식물성 단백질만, 우유 없음'],['mix','복합성','동물성과 식물성 단백질을 섞은 제품']]},
   {id:'flav', t:'좋아하는 맛', opts:[['any','상관없음'],['초코','초코'],['곡물·미숫가루','곡물·미숫가루'],['바닐라·밀크','바닐라·밀크'],['커피','커피'],['과일·디저트','과일·디저트'],['무맛','무맛(요리·스무디용)']]},
   {id:'bud', t:'예산', opts:[['0','예산에 상관없어'],['cheap','저렴할수록 좋아']]},  /* 2026-12-04 CHOI: 두 가지만, '저렴할수록 좋아'는 1회 가격 싼 순으로 정렬 */
-  {id:'qual', t:'품질은 얼마나 따지나요?', opts:[['low','크게 상관없어요','가격·맛 위주로'],['mid','어느 정도 봐요','보통'],['high','꼭 중요해요','인증·성적서 공개 제품 우선']]},
   {id:'weights'}
 ];
-const ML = {dens:'단백질 함량',value:'가성비',taste:'맛',trust:'품질 신뢰도',pop:'인기',kcal:'칼로리'};
+const ML = {dens:'단백질 함량',value:'가성비',taste:'맛',pop:'인기',kcal:'칼로리'};
 const GOALN = {muscle:'근육 키우기',diet:'체중 관리',bulk:'벌크업',night:'취침 전'};
-const DEF = {alg:[],goal:'muscle',lac:'ok',src:'any',flav:'any',bud:'0',ext:[],qual:'mid'};
+const DEF = {alg:[],goal:'muscle',lac:'ok',src:'any',flav:'any',bud:'0',ext:[]};
 /* 목적별 기본 중요도 (0~10). 실제 반영 비율 = 각 값 ÷ 합계 */
 const DW = {
-  muscle:{dens:5,value:5,taste:4,trust:3,pop:3,kcal:0},
-  diet:  {dens:8,value:3,taste:4,trust:2,pop:3,kcal:6},
-  bulk:  {dens:2,value:5,taste:4,trust:2,pop:3,kcal:6},  /* 벌크업의 칼로리는 1회 칼로리가 높을수록 좋게 봄 */
-  night: {dens:5,value:4,taste:4,trust:3,pop:3,kcal:2}
+  muscle:{dens:5,value:5,taste:4,pop:3,kcal:0},
+  diet:  {dens:8,value:3,taste:4,pop:3,kcal:6},
+  bulk:  {dens:2,value:5,taste:4,pop:3,kcal:6},  /* 벌크업의 칼로리는 1회 칼로리가 높을수록 좋게 봄 */
+  night: {dens:5,value:4,taste:4,pop:3,kcal:2}
 };
 const clone = o => JSON.parse(JSON.stringify(o));
 let A = clone(DEF), CW = clone(DW);
-try{ const s = JSON.parse(localStorage.getItem('ppick-answers')||'null'); if(s) A = Object.assign(clone(DEF), s); if(A.lac==='sens') A.lac = 'little'; if(String(A.bud)!=='0') A.bud = A.bud==='cheap' || +A.bud ? 'cheap' : '0'; A.src = {whey:'animal', nosoy:'any'}[A.src] || A.src; if(!['any','animal','plant','mix'].includes(A.src)) A.src = 'any'; if(!['low','mid','high'].includes(A.qual)) A.qual = 'mid'; if(Array.isArray(A.ext)) A.ext = A.ext.filter(k=>k!=='small'); }catch(e){}  /* 예전 '불편해요' 답은 '조금 불편해요'로 */
+try{ const s = JSON.parse(localStorage.getItem('ppick-answers')||'null'); if(s) A = Object.assign(clone(DEF), s); if(A.lac==='sens') A.lac = 'little'; if(String(A.bud)!=='0') A.bud = A.bud==='cheap' || +A.bud ? 'cheap' : '0'; A.src = {whey:'animal', nosoy:'any'}[A.src] || A.src; if(!['any','animal','plant','mix'].includes(A.src)) A.src = 'any'; if(Array.isArray(A.ext)) A.ext = A.ext.filter(k=>k!=='small'); }catch(e){}  /* 예전 '불편해요' 답은 '조금 불편해요'로 */
 try{ const s = JSON.parse(localStorage.getItem('ppick-weights')||'null');
   if(s) for(const g in DW) for(const k in DW[g]) if(s[g] && Number.isFinite(+s[g][k])) CW[g][k] = Math.max(0, Math.min(10, +s[g][k])); }catch(e){}
 if(!GOALN[A.goal]) A.goal = 'muscle';
 A.ext = [];  /* 추가 조건 질문 삭제(2026-11-01): 예전 답은 쓰지 않음 */
-delete A.pri;
+delete A.pri; delete A.qual;  /* 품질 질문 삭제(2026-12-10) */
 if(!Array.isArray(A.alg)) A.alg = [];
 const ALGNOTE = '<p class="algnote">라벨에서 해당 성분이 ‘없음’으로 확인된 제품만 남겨요. 같은 시설에서 만든 제품과 아직 확인하지 않은 제품은 뺐어요. 구매 전 상세페이지의 알레르기 표시를 한 번 더 확인하세요.</p>';
 const known = v => v!=null && v!=='모름';
@@ -1001,9 +1006,8 @@ function weightPanel(step){
 }
 /* 대화형 맞춤 추천: 질문을 하나씩 묻고, 답은 말풍선으로 남김 (답을 누르면 다시 고를 수 있음) */
 const BOT = {alg:'먼저, 우유나 콩(대두) 알레르기가 있나요? 있으면 모두 골라 주세요.', goal:'프로틴을 먹는 목적이 뭔가요?', lac:'우유를 마시면 속이 불편한 편인가요?',
-  src:'원하는 단백질 원료가 있나요? 잘 모르겠으면 ‘상관없음’을 고르면 돼요.', flav:'좋아하는 맛을 골라 주세요.', bud:'가격은 얼마나 중요한가요?',
-  ext:'꼭 필요한 조건이 있으면 골라 주세요. 없으면 다음으로 넘어가요.',
-  qual:'마지막 질문이에요. 품질은 얼마나 따지나요? 품질 신뢰도는 제3자 인증·성적서처럼 공개 자료로 확인된 정도예요.'};
+  src:'원하는 단백질 원료가 있나요? 잘 모르겠으면 ‘상관없음’을 고르면 돼요.', flav:'좋아하는 맛을 골라 주세요.', bud:'마지막 질문이에요. 가격은 얼마나 중요한가요?',
+  ext:'꼭 필요한 조건이 있으면 골라 주세요. 없으면 다음으로 넘어가요.'};
 const DONE = Q.findIndex(q=>q.id==='weights');
 /* 챗봇 선택지 아이콘·설명 (화면 표시용) */
 const ICO = {alg:{none:['🙆','알레르기 없음'],milk:['🥛','유제품 빼기'],soy:['🫘','대두 빼기']},
@@ -1012,7 +1016,6 @@ const ICO = {alg:{none:['🙆','알레르기 없음'],milk:['🥛','유제품 �
   src:{any:['👌','원료는 상관없음'],animal:['🥛'],plant:['🌱'],mix:['🔀']},
   flav:{any:['🎲','맛은 상관없음'],'초코':['🍫'],'곡물·미숫가루':['🌾'],'바닐라·밀크':['🍦'],'커피':['☕'],'과일·디저트':['🍓'],'무맛':['🥄']},
   bud:{'0':['💰','다른 조건으로 추천'],'cheap':['🪙','1회 가격 싼 순']},
-  qual:{low:['🙂'],mid:['👍'],high:['🏅']},
   ext:{cert:['🏅','외부 기관 검증'],nowarn:['✅','라벨 문제 없는 제품'],single:['📦','묶음 상품 빼기'],nosweet:['🍃','수크랄로스 등 없음'],lowsugar:['🧂'],main99:['💯','섞지 않은 원료']}};
 let STEP = 0, EDIT = false, WOPEN = false;
 try{ const c = localStorage.getItem('ppick-chat'); STEP = c!=null ? Math.max(0, Math.min(DONE, +c||0)) : (localStorage.getItem('ppick-answers') ? DONE : 0); }catch(e){}
@@ -1025,10 +1028,10 @@ function ansText(q){
 }
 const botMsg = (html, extra) => `<div class="msg bot"><span class="ava" aria-hidden="true">헬</span><div class="bub">${html}</div></div>${extra||''}`;
 /* ---------- 원하는 능력치 (육각형 커스텀): 0~5. 제품 능력치가 이 모양을 얼마나 채우는지(충족도)를 점수와 반반 합쳐 최종 순위 ---------- */
-const HK = ['lac','price','taste','qual','add','kind','dens','pop','kcal'];
+const HK = ['lac','price','taste','dens','add','kind','pop','kcal'];
 function hexDefault(){
   return {lac: {ok:1, little:3, very:5}[A.lac] ?? 1, price: A.bud==='cheap' ? 4 : 3, taste: A.flav!=='any' ? 4 : 3,
-    qual: {low:1, mid:3, high:5}[A.qual] ?? 3, add: A.ext.includes('nosweet') || A.ext.includes('nowarn') ? 4 : 2, kind: A.src==='animal' || A.src==='plant' ? 4 : 0,
+    add: A.ext.includes('nosweet') || A.ext.includes('nowarn') ? 4 : 2, kind: A.src==='animal' || A.src==='plant' ? 4 : 0,
     dens: Math.round(CW[A.goal].dens/2), pop: Math.round(CW[A.goal].pop/2), kcal: Math.round(CW[A.goal].kcal/2)};  /* 세부 조정(가중치 0~10)의 절반 */
 }
 let HXS = {edited:false, v:null};
@@ -1044,7 +1047,7 @@ function hexFit(p){
 function saveHex(){ try{ localStorage.setItem('ppick-hex', JSON.stringify(HXS)); }catch(e){} }
 function setHex(k, val){ trackOnce('hex_customize'); HXS = {edited:true, v:Object.assign({}, curHW(), {[k]: Math.max(0, Math.min(5, val))})}; saveHex(); drawHexC(); renderResults(); }
 function hexCustomHTML(){
-  const hw = curHW(), t = hexTarget(), labs = ['유당 부담 적음','가격','맛','품질','첨가물 적음', A.src==='plant' ? '식물성 함유' : '동물성 함유', '단백질 함량', '인기', A.goal==='bulk' ? '칼로리 높음' : '칼로리 적음'], n = HK.length;
+  const hw = curHW(), t = hexTarget(), labs = ['유당 부담 적음','가격','맛','단백질 함량','첨가물 적음', A.src==='plant' ? '식물성 함유' : '동물성 함유', '인기', A.goal==='bulk' ? '칼로리 높음' : '칼로리 적음'], n = HK.length;
   const handles = t.map((v,i)=>{ const [x,y] = hxPt(i, HX.R*v/5, n); return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="7" fill="var(--warn)" stroke="var(--panel)" stroke-width="2"/>`; }).join('');
   return `<h3>마지막으로, 원하는 능력치를 그려 주세요</h3>
     <p class="wnote">답변과 세부 조정을 바탕으로 모양을 미리 그려 뒀어요. 꼭짓점을 끌거나 아래 −/＋로 바꾸면 추천이 바로 바뀌어요. 이 모양을 많이 채우는 제품일수록 위로 올라가요(0이면 그 능력치는 보지 않음).</p>
@@ -1077,7 +1080,7 @@ function renderQuiz(){
   el.innerHTML = h;
 }
 function chatGo(s){ const wasEdit = EDIT; STEP = s; EDIT = false;
-  if(!wasEdit) track(STEP>=DONE ? 'quiz_complete' : 'quiz_step', STEP>=DONE ? {goal:A.goal, lac:A.lac, src:A.src, flav:A.flav, bud:A.bud, qual:A.qual, alg:A.alg.join(',')||'none'} : {step:STEP+1, question:Q[STEP].id});
+  if(!wasEdit) track(STEP>=DONE ? 'quiz_complete' : 'quiz_step', STEP>=DONE ? {goal:A.goal, lac:A.lac, src:A.src, flav:A.flav, bud:A.bud, alg:A.alg.join(',')||'none'} : {step:STEP+1, question:Q[STEP].id});
   try{ localStorage.setItem('ppick-chat', String(STEP)); }catch(e){} update();
   requestAnimationFrame(()=>{ const t = STEP>=DONE ? $('#results') : $('#quiz .chips.ans'); if(t) t.scrollIntoView({behavior:'smooth', block: STEP>=DONE ? 'start' : 'nearest'}); }); }
 function saveW(){ try{ localStorage.setItem('ppick-weights', JSON.stringify(CW)); }catch(e){} }
@@ -1151,7 +1154,6 @@ function reasons(p, parts){
     if(k==='dens') out.push(`단백질 함량 ${pctS(p.pct)}, ${P.length}개 중 상위 ${topPct(v)}%`);
     if(k==='value') out.push(`단백질 20g당 ${won(p.p20)}, 상위 ${topPct(v)}% 가성비`);
     if(k==='taste') out.push(`맛있어요 ${pctS(p.taste)} (리뷰 ${p.rev.toLocaleString('ko-KR')}개)`);
-    if(k==='trust') out.push(p.cert3 ? `${p.cert} 인증, 품질 신뢰도 ${p.q}점` : `품질 신뢰도 ${p.q}점, 공개 자료가 많은 편`);
     if(k==='pop') out.push(`쿠팡 랭킹 ${p.r}위, 리뷰 ${p.rev.toLocaleString('ko-KR')}개`);
     if(k==='kcal' && A.goal==='bulk') out.push(`1회 ${p.kcal}kcal로 칼로리가 높은 편, 상위 ${topPct(v)}%`);
     else if(k==='kcal') out.push(`1회 ${p.kcal}kcal, 칼로리 대비 단백질이 많은 편 (상위 ${topPct(v)}%)`);
@@ -1189,7 +1191,7 @@ function tagsHTML(p){
   if(pl) t.push(`<span class="tag" title="단백질 원료: ${esc(p.ptype.names.join(', '))}">${pl}</span>`);
   t.push(`<span class="tag" title="원재료에서 처음 나오는 단백질 원료 기준">주원료 ${esc(p.srcG)}</span>`);
   if(p.cat!=='단백질 보충제') t.push(`<span class="tag">${p.cat}</span>`);
-  if(p.cert3) t.push(`<span class="tag good">${esc(p.cert)}</span>`);
+  if(p.cert3) t.push(`<span class="tag good" title="${esc(p.cert)}">🏅 ${esc(p.certB)} 인증</span>`);
   else if(p.cert==='HACCP') t.push(`<span class="tag">HACCP</span>`);
   if(p.lacfree==='있음') t.push(`<span class="tag good">락토프리 표기</span>`);
   if(p.milk==='없음') t.push(`<span class="tag good">우유 없음</span>`);
@@ -1220,9 +1222,8 @@ function card(x,i){
       <div class="row"><span>맛</span><b class="txt">${p.flavText?esc(p.flavText):'<span class="rk na">확인 안 됨</span>'}</b></div>
       <div class="row mx"><span>맛있어요</span><b>${p.taste==null?'설문 없음':pctS(p.taste)}</b></div>
       ${p.kcal!=null?`<div class="row${A.goal==='diet'||A.goal==='bulk'?'':' mx'}"><span>1회 칼로리</span><b>${p.kcal}kcal</b></div>`:''}
-      <div class="row mx"><span>품질 신뢰도</span><b>${p.q}<span class="rk">/100</span></b></div>
     </div>
-    <p class="mxnote">총량·맛 평가·품질 신뢰도는 ‘자세히’에서 볼 수 있어요.</p>
+    <p class="mxnote">총량·맛 평가·품질 정보는 ‘자세히’에서 볼 수 있어요.</p>
     <ul class="why">${reasons(p,x.parts).map(r=>`<li>${esc(r)}</li>`).join('')}</ul>
     ${cautions(p).length?`<ul class="care">${cautions(p).map(r=>`<li>${esc(r)}</li>`).join('')}</ul>`:''}
     <div class="acts">
@@ -1235,7 +1236,7 @@ function card(x,i){
 /* 목록 카드 태그 (2026-12-03 단순화): 주원료 + 가장 중요한 것 하나(경고 먼저, 없으면 좋은 점). 나머지는 상세창 */
 function cardTags(p){
   const x = p.mix ? ['warn','제품명 과장'] : p.addWarn.length ? ['warn', ADDN[p.addWarn[0]]+' 첨가'] : p.nopost ? ['note','영양정보 미게시']
-    : p.cert3 ? ['good', p.cert] : p.lacfree==='있음' ? ['good','락토프리 표기'] : p.milk==='없음' ? ['good','우유 없음'] : null;
+    : p.cert3 ? ['good', '🏅 '+p.certB+' 인증'] : p.lacfree==='있음' ? ['good','락토프리 표기'] : p.milk==='없음' ? ['good','우유 없음'] : null;
   return x ? `<div class="tags"><span class="tag ${x[0]}">${esc(x[1])}</span></div>` : '';  /* 주원료는 사진 안 라벨로 */
 }
 /* 사진 안 맛 라벨: 한글 맛 이름(괄호·'맛' 뺌), 영어만 있으면 맛 분류, 표기 없으면 생략 */
@@ -1428,11 +1429,11 @@ function renderCatalog(){
   let rows = P.filter(p=>conds.every(c=>c.t(p)));
   const S = F.sort, nullLast = (a,b,f)=> (a==null)-(b==null) || f();
   const CMP_S = {r:(a,b)=>a.r-b.r, p20:(a,b)=>nullLast(a.p20,b.p20,()=>a.p20-b.p20), pct:(a,b)=>nullLast(a.pct,b.pct,()=>b.pct-a.pct),
-    taste:(a,b)=>nullLast(a.tb,b.tb,()=>b.tb-a.tb), q:(a,b)=>b.q-a.q||a.r-b.r, price:(a,b)=>a.price-b.price, scoop:(a,b)=>nullLast(a.perServ,b.perServ,()=>a.perServ-b.perServ)};
+    taste:(a,b)=>nullLast(a.tb,b.tb,()=>b.tb-a.tb), price:(a,b)=>a.price-b.price, scoop:(a,b)=>nullLast(a.perServ,b.perServ,()=>a.perServ-b.perServ)};
   if(S.length===1) rows.sort(CMP_S[S[0]]);
   else {  /* 여러 기준: 기준마다 순위(같으면 같은 순위, 값 없으면 꼴찌)를 매겨 평균이 낮은 순, 같으면 쿠팡 랭킹순 */
     const rk = new Map(rows.map(p=>[p,0]));
-    S.forEach(k=>{ const c = k==='q' ? (a,b)=>b.q-a.q : CMP_S[k], o = rows.slice().sort(c); let r = 0; o.forEach((p,i)=>{ if(i && c(o[i-1],p)!==0) r = i; rk.set(p, rk.get(p)+r); }); });
+    S.forEach(k=>{ const c = CMP_S[k];  if(!c) return;  const o = rows.slice().sort(c); let r = 0; o.forEach((p,i)=>{ if(i && c(o[i-1],p)!==0) r = i; rk.set(p, rk.get(p)+r); }); });
     rows.sort((a,b)=>rk.get(a)-rk.get(b) || a.r-b.r);
   }
   renderFilters(rows.length);
@@ -1506,8 +1507,7 @@ function renderCmp(){
     ['1회 단백질', p=>p.sp, (v,p)=>v==null?val(null):`${v}g / ${p.ss??'—'}g`, null],
     ['맛있어요', p=>p.tb, (v,p)=>p.taste==null?'설문 없음':`${pctS(p.taste)} <span class="rk">리뷰 ${p.rev.toLocaleString('ko-KR')}</span>`, false],
     ['평점', p=>p.rating, v=>v==null?'—':v, null],
-    ['품질 신뢰도', p=>p.q, v=>`${v}<span class="rk">/100</span>`, false],
-    ['제3자 인증', p=>null, (v,p)=>p.cert3?`<span class="tag good">${esc(p.cert)}</span>`:esc(p.cert||'—'), null],
+    ['제3자 인증', p=>null, (v,p)=>p.cert3?`<span class="tag good">🏅 ${esc(p.certB)} 인증</span>`:esc(p.cert||'—'), null],
     ['제품명 과장', p=>null, (v,p)=>p.mix?`<span class="warn-t">있음</span> <span class="rk na">${esc(p.warn)}</span>`:p.unchk?'<span class="rk na">판정 못 함</span>':'없음', null],
     ['영양정보 게시', p=>null, (v,p)=>p.nopost?`<span class="warn-t">미게시</span> <span class="rk na">${esc(p.nopost)}</span>`:'게시', null],
     ['라벨 표기 문제', p=>null, (v,p)=>p.lblx?`<span class="rk na">${esc(p.lblx)}</span>`:'없음', null],
@@ -1517,13 +1517,14 @@ function renderCmp(){
     ['우유 함유', p=>null, (v,p)=>val(p.milk), null],
     ['대두 함유', p=>null, (v,p)=>val(p.soy), null],
     ['1회 칼로리', p=>null, (v,p)=>p.kcal!=null?`${p.kcal}kcal`:val(null), null],
+    ['회수·부적합 이력', p=>null, (v,p)=>qhShort(p), null],
     ['출처 등급', p=>null, (v,p)=>esc(GRADE[p.grade]||p.grade), null],
   ];
   const lead = new Map();
   const nm = p => p.short.length>18 ? p.short.slice(0,18)+'…' : p.short;
   const bp = (get, low) => { const b = best(get, low); if(b==null) return null; const hit = ps.filter(p=>get(p)===b); return hit.length===1 ? hit[0] : null; };
-  const a = bp(p=>p.p20, true), b = bp(p=>p.pct, false), c = bp(p=>p.tb, false), d = bp(p=>p.q, false);
-  [[a,'20g당 가격'],[b,'단백질 함량'],[c,'맛 평가'],[d,'품질 신뢰도']].forEach(([p,l])=>{ if(p) lead.set(p, (lead.get(p)||[]).concat(l)); });
+  const a = bp(p=>p.p20, true), b = bp(p=>p.pct, false), c = bp(p=>p.tb, false);
+  [[a,'20g당 가격'],[b,'단백질 함량'],[c,'맛 평가']].forEach(([p,l])=>{ if(p) lead.set(p, (lead.get(p)||[]).concat(l)); });
   const leadTxt = [...lead].map(([p,ls])=>`${nm(p)}(${ls.join('·')})`).join(', ');
   $('#cmp-sheet').innerHTML = `<button class="close" type="button" id="c-close" aria-label="닫기">×</button>
     <h2 id="cmp-title">제품 ${ps.length}개 비교</h2>
@@ -1540,6 +1541,23 @@ $('#tray-go').addEventListener('click', ()=>{ if(CMP.length<2) return; track('co
 $('#tray-clear').addEventListener('click', ()=>{ CMP = []; saveCmp(); refreshCmp(); });
 
 /* ---------- detail ---------- */
+/* 회수·부적합 이력 (2026-12-10): 라벨 없이 상세에만. p.qhs = 이력 없음/이력 있음/확인 불가, p.qh = [{d 날짜, k 종류, c 내용, res 해소 여부·근거, u 출처}], p.qhd = 확인일 */
+const safeU = u => /^https?:\/\//.test(u||'') ? u : null;
+function qhShort(p){
+  if(p.qh && p.qh.length) return p.qh.map(h=>`${esc(h.d||'')} ${esc(h.k||'')}${h.res?` <span class="rk na">${esc(h.res)}</span>`:''}`).join('<br>');
+  return p.qhs ? esc(p.qhs) : '<span class="rk na">조사 전</span>';
+}
+const qoHTML = p => !(p.qo && p.qo.length) ? '' : `<p class="qo-h"><b>같은 제조원의 다른 제품 기록</b> <span class="rk">이 제품의 기록이 아니에요</span></p><ul class="qhist qo">${p.qo.map(h=>`<li><b>${esc(h.d||'')} · ${esc(h.k||'')}</b>${h.c?` — ${esc(h.c)}`:''}${h.res?` <span class="rk">(${esc(h.res)})</span>`:''}${safeU(h.u)?` <a href="${esc(h.u)}" target="_blank" rel="noopener">공식 출처</a>`:''}</li>`).join('')}</ul>`;
+function qhistHTML(p){ const h = qhistMain(p); return h ? h + qoHTML(p) : ''; }
+function qhistMain(p){
+  if(!p.qhs && !(p.qh && p.qh.length)) return '';
+  const head = `<h4>회수·부적합 이력 <span class="rk">${p.qhd?`공식 기록 확인일 ${esc(p.qhd)}`:''}</span></h4>`;
+  if(p.qh && p.qh.length) return head + `<ul class="qhist">${p.qh.map(h=>`<li><b>${esc(h.d||'날짜 미상')} · ${esc(h.k||'')}</b>${h.c?` — ${esc(h.c)}`:''}${h.res?`<br><span class="rk">해소 여부: ${esc(h.res)}</span>`:''}${safeU(h.u)?` <a href="${esc(h.u)}" target="_blank" rel="noopener">공식 출처</a>`:''}</li>`).join('')}</ul><p class="cov">식품의약품안전처 공개 기록(식품안전나라·수입식품정보마루) 그대로예요. 과거 기록이라 지금 판매 중인 제품과 다를 수 있어요.</p>`;
+  const nt = p.qhn ? ` ${esc(p.qhn)}` : '';
+  if(p.qhs==='이력 없음') return head + `<p>식품의약품안전처 공개 기록(식품안전나라·수입식품정보마루)에서 이 제품의 회수·판매중지·부적합 기록을 찾지 못했어요.${nt}</p>`;
+  if(p.qhs==='공개 목록 기록 없음') return head + `<p>식품의약품안전처 공개 회수·판매중지·부적합·행정처분 목록에는 이 제품 기록이 없어요.${nt}</p>`;
+  return head + `<p>${esc(p.qhs)}${nt}</p>`;
+}
 const QD = [['제3자 인증',25],['성적서 공개',20],['아미노산 조성',15],['표시 정확도',15],['중금속',10],['미생물',5],['원료 출처',5],['회수 이력 없음',5]];
 const GRADE = {A:'A · 쿠팡 판매품 라벨에서 직접 확인',B:'B · 같은 맛 해외 공식 라벨',C:'C · 다른 맛·버전 라벨 (값이 다를 수 있음)',D:'D · 핵심값 일부 확인 불가'};
 function openDetail(r){
@@ -1577,7 +1595,9 @@ function openDetail(r){
     <h4>${p.ingFull?'원재료 전체':'원재료 앞 3개'}</h4><p>${esc(p.ingFull||p.ing)}</p>
     ${(p.addWarn.length||p.addInfo.length)?`<h4>아미노산·콜라겐</h4><p>${[...p.addWarn,...p.addInfo].map(k=>esc(addNote(p,k))).join('<br>')}</p>`:''}
     ${p.note2?`<h4>추가 조사 출처·비고</h4><p>${esc(p.note2)}</p>`:''}
-    <h4>품질 신뢰도</h4>
+    ${qhistHTML(p)}
+    <h4>품질 참고 점수 <span class="rk">추천 순위에는 반영하지 않아요</span></h4>
+    <p class="cov">제3자 인증·성적서처럼 공개 자료로 확인된 항목만 점수를 준 값이에요. 자료 공개가 적은 제품은 낮게 나와서, 낮은 점수가 품질이 나쁘다는 뜻은 아니에요.</p>
     <div class="bars">${QD.map(([l,m],i)=>`<div class="bar"><span>${l}</span><span class="tr"><i style="width:${(p.qd[i]/m*100).toFixed(0)}%"></i></span><span class="num">${p.qd[i]}/${m}</span></div>`).join('')}</div>
     <div class="qtotal"><span>총점</span><span class="num">${p.q}/100</span></div>
     <h4>라벨 확인</h4>
