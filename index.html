@@ -64,6 +64,7 @@ section[role=tabpanel]{padding-top:14px}
 .askrow{display:grid;grid-template-columns:minmax(0,.5fr) minmax(0,2fr);gap:12px;align-items:stretch;margin-bottom:16px}
 .askrow .askbar{margin-bottom:0;flex-wrap:wrap;align-content:center;gap:4px 8px;padding:9px 12px;font-size:12px;box-shadow:0 4px 14px rgb(var(--glow) / .3)}.askrow .askbar b{font-size:14px}.askrow .askbar .ava{width:34px;height:34px;font-size:14px}.askrow .askgo{padding:7px 14px;font-size:14px}
 .askrow .askgo{margin-left:0}
+.askrow .ask-top{display:block;font-size:11.5px;font-weight:800;letter-spacing:.04em;opacity:.8;margin-bottom:2px}
 .askrow .askbar .ask-sub{display:block;margin-top:2px;font-size:12.5px;font-weight:700;text-decoration:underline;text-underline-offset:3px}
 .stier{background:var(--panel);border:1px solid var(--accent);border-radius:10px;padding:10px 12px;min-width:0}
 .st-head{display:flex;align-items:baseline;gap:8px;margin-bottom:8px}
@@ -78,7 +79,7 @@ section[role=tabpanel]{padding-top:14px}
 .st-n{font-size:11.5px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:1;max-width:100%;-webkit-box-orient:vertical;overflow:hidden;word-break:keep-all}
 .st-v{font-size:11px;color:var(--accent);font-weight:700}
 @media (max-width:900px){.askrow{grid-template-columns:1fr}}
-@media (max-width:640px){.askrow{margin-bottom:10px;gap:8px}.askrow .askbar{padding:8px 12px}.askrow .askbar>span{display:flex;align-items:baseline;justify-content:space-between;gap:8px;width:100%}.askrow .askbar .ask-sub{margin-top:0;white-space:nowrap}.st-list{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:2px}.st-it{flex:0 0 150px;scroll-snap-align:start}.st-list{-webkit-overflow-scrolling:touch;scrollbar-width:thin}}
+@media (max-width:640px){.askrow{margin-bottom:10px;gap:8px}.askrow .askbar{padding:8px 12px}.askrow .askbar>span{display:flex;align-items:baseline;justify-content:space-between;gap:8px;width:100%}.askrow .askbar .ask-sub{margin-top:0;white-space:nowrap}.askrow .ask-top{margin:0;white-space:nowrap}.askrow .askbar>span{justify-content:flex-start}.askrow .askbar .ask-sub{margin-left:auto}.st-list{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:2px}.st-it{flex:0 0 150px;scroll-snap-align:start}.st-list{-webkit-overflow-scrolling:touch;scrollbar-width:thin}}
 .askbar:hover{transform:translateY(-1px);box-shadow:0 10px 28px rgb(var(--glow) / .5)}
 .askbar b{color:var(--cta-ink);font-size:17px;display:block}
 .askbar .ava{background:var(--cta-btn);color:var(--cta-btn-ink);width:42px;height:42px;font-size:17px}
@@ -494,7 +495,7 @@ footer{margin-top:24px;font-size:12px;color:var(--muted)}
 
 
   <section id="view-all" role="tabpanel" aria-labelledby="tab-all">
-    <div class="askrow"><button class="askbar" type="button" id="ask-go"><span><b>내 프로틴 MBTI 알아보기</b> <span class="ask-sub">바로 테스트 시작 ›</span></span></button>
+    <div class="askrow"><button class="askbar" type="button" id="ask-go"><span><span class="ask-top">SSS 티어 보충제</span><b>나와 궁합 1위</b> <span class="ask-sub">바로 찾아보기 ›</span></span></button>
     <div class="stier" id="stier" hidden><div class="st-head"><b>S티어 보충제</b><span title="리뷰 100개 이상이고 맛 정보가 있는 일반 단백질 보충제(게이너·식사대용·품절 제외) 중에서 골라요. 복합성·WPC·WPI는 단백질 비율·20g당 가격·맛·인기를 합친 점수 1위, 가성비는 1스쿱(1회 제공량, 단백질 15g 이상) 가격, 맛은 맛 만족도 1위예요. 매일 바뀐 가격·순위로 다시 계산해요.">리뷰 100개 이상 · 매일 다시 계산 ⓘ</span></div><div class="st-list" id="st-list"></div></div></div>
     <form class="sbar" id="sbar" role="search">
       <input class="search" id="q-search" type="search" placeholder="상품명·브랜드·원료 검색 (예: WPI, 옵티멈, 완두)" aria-label="제품 검색">
