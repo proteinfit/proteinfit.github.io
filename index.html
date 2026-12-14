@@ -1691,7 +1691,6 @@ function openDetail(r){
     <h4>알레르기 유발물질 표시</h4><p>${val(p.algText)}</p>
     <h4>${p.ingFull?'원재료 전체':'원재료 앞 3개'}</h4><p>${esc(p.ingFull||p.ing)}</p>
     ${(p.addWarn.length||p.addInfo.length)?`<h4>아미노산·콜라겐</h4><p>${[...p.addWarn,...p.addInfo].map(k=>esc(addNote(p,k))).join('<br>')}</p>`:''}
-    ${p.note2?`<h4>추가 조사 출처·비고</h4><p>${esc(p.note2)}</p>`:''}
     ${qhistHTML(p)}
     <h4>품질 참고 점수 <span class="rk">추천 순위에는 반영하지 않아요</span></h4>
     <p class="cov">제3자 인증·성적서처럼 공개 자료로 확인된 항목만 점수를 준 값이에요. 자료 공개가 적은 제품은 낮게 나와서, 낮은 점수가 품질이 나쁘다는 뜻은 아니에요.</p>
@@ -1704,7 +1703,6 @@ function openDetail(r){
       <dt>라벨 표기 문제</dt><dd>${p.lblx ? `<span class="warn-t">있음</span> · ${esc(p.lblx)} <span class="rk na">(감점 없음)</span>` : '없음'}</dd>
     </dl>
     <h4>Non-GMO · 대두·옥수수 원료</h4><p>${esc(p.gmo)} · 대두·옥수수 ${esc(p.soycorn)}</p>
-    <h4>출처 등급</h4><p>${GRADE[p.grade]||esc(p.grade)}</p>
     ${p.memo?`<h4>조사 메모</h4><p>${esc(p.memo)}</p>`:''}
     <div class="acts" style="margin-top:16px">${buyUrl(p)?`<a class="btn pri" href="${esc(buyUrl(p))}" target="_blank" rel="${buyRel(p)}">쿠팡에서 보기</a>`:''}${cmpBtn(p,'btn cmp-b')}</div>`;
   const d = $('#detail'); if(!d.open) d.showModal();
