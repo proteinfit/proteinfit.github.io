@@ -907,7 +907,7 @@ function share99(p){
 const PT = [['WPH',/가수분해\s*(분리)?\s*유청|hydrolyz\w*\s+whey|\bWPH\b/i,'a'],['WPI',/분리\s*유청|\bWPI\b|whey\s+protein\s+isolate/i,'a'],['WPC',/농축\s*유청|\bWPC\b|whey\s+protein\s+concentrate|유청단백농축|ホエイたんぱく濃縮/i,'a'],
   ['MPI',/분리\s*우?유단백|\bMPI\b|milk\s+protein\s+isolate/i,'a'],['MPC',/농축\s*우유단백|\bMPC\b|milk\s+protein\s+concentrate/i,'a'],['카제인',/카[제세]인|casein|カゼイン/i,'a'],
   ['산양유단백',/산양유/,'a'],['난백',/난백|egg\s*white|卵白/i,'a'],['유청',/유청\s*단백|whey|ホエイ/i,'a'],['우유단백',/우유\s*단백|유단백|milk\s+protein|乳(蛋白|たんぱく|タンパク)/i,'a'],
-  ['ISP',/대두\s*단백|\bISP\b|soy\s+protein|大豆(蛋白|たんぱく|タンパク)/i,'p'],['PPI',/완두\s*단백|\bPPI\b|pea\s+protein|えんどう(豆)?(蛋白|たんぱく|タンパク)/i,'p'],['쌀단백질',/쌀\s*단백|현미\s*단백|rice\s+protein/i,'p'],['밀단백',/밀\s*단백|wheat\s+protein/i,'p']];
+  ['ISP',/대두\s*단백|분리\s*대두|\bISP\b|soy\s+protein|大豆(蛋白|たんぱく|タンパク)/i,'p'],['PPI',/완두\s*단백|\bPPI\b|pea\s+protein|えんどう(豆)?(蛋白|たんぱく|タンパク)/i,'p'],['쌀단백질',/쌀\s*단백|현미\s*단백|rice\s+protein/i,'p'],['밀단백',/밀\s*단백|wheat\s+protein/i,'p']];
 const PT_FIRST = [['유청',/유청분말/,'a'],['우유단백',/탈지분유|전지분유/,'a']];  /* 1순위일 때만 셈 */
 const NOT_PROT = /^(혼합)?(탈지분유|전지분유|유청분말)$|레시틴|lecithin/i;  /* 단백질 원료로 세지 않음 (1순위 제외) */
 const BLEND_HEAD = /프로틴|단백|protein|블렌드|블랜드|컴플렉스|콤플렉스|매트릭스|blend|matrix|complex/i;
