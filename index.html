@@ -1615,7 +1615,6 @@ function renderCmp(){
     ['대두 함유', p=>null, (v,p)=>val(p.soy), null],
     ['1회 칼로리', p=>null, (v,p)=>p.kcal!=null?`${p.kcal}kcal`:val(null), null],
     ['회수·부적합 이력', p=>null, (v,p)=>qhShort(p), null],
-    ['출처 등급', p=>null, (v,p)=>esc(GRADE[p.grade]||p.grade), null],
   ];
   const lead = new Map();
   const nm = p => p.short.length>18 ? p.short.slice(0,18)+'…' : p.short;
