@@ -691,14 +691,14 @@ function histHTML(p){
   const L = lowInfo(p);
   const head = `<h4>가격 변동 <span class="rk">${md(HD[0])}~${md(HD[HLAST])} · 하루 1번 오전 기준</span></h4>`;
   if(L.n<2) return head + `<p class="hist-note">아직 기록이 부족해요. 쿠팡 순위 50위 안에 있는 날만 가격이 쌓입니다.</p>`;
-  const W = Math.round(Math.max(300, Math.min(640, innerWidth-72))), H = 170, l = 46, r = 12, t = 14, b = 24;  /* 화면 너비에 맞춰 글자 크기 유지 */
+  const W = Math.round(Math.max(300, Math.min(640, innerWidth-72))), H = 170, l = 58, r = 12, t = 14, b = 24;  /* 화면 너비에 맞춰 글자 크기 유지 */
   const vals = L.a.filter(v=>v!=null), mn = Math.min(...vals), mx = Math.max(...vals);
   const pad = Math.max((mx-mn)*0.15, mx*0.03), y0 = mn-pad, y1 = mx+pad;
   const X = i => l + (HLAST ? i/HLAST : 0)*(W-l-r), Y = v => t + (1-(v-y0)/(y1-y0))*(H-t-b);
   let path = '', pen = false;
   L.a.forEach((v,i)=>{ if(v==null){ pen = false; return; } path += `${pen?'L':'M'}${X(i).toFixed(1)},${Y(v).toFixed(1)}`; pen = true; });
   const dots = L.a.map((v,i)=>v==null?'':`<circle cx="${X(i).toFixed(1)}" cy="${Y(v).toFixed(1)}" r="${v===mn?4.5:2.5}" fill="${v===mn?'var(--accent)':'var(--panel)'}" stroke="var(--accent)" stroke-width="2"/>`).join('');
-  const grid = [mn, mx].map(v=>`<line x1="${l}" x2="${W-r}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}" stroke="var(--line)" stroke-dasharray="${v===mn?'0':'3 3'}"/><text class="ax" x="${l-6}" y="${(Y(v)+3).toFixed(1)}" text-anchor="end">${Math.round(v/100)/10}만</text>`).join('');
+  const grid = [mn, mx].map(v=>`<line x1="${l}" x2="${W-r}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}" stroke="var(--line)" stroke-dasharray="${v===mn?'0':'3 3'}"/><text class="ax" x="${l-6}" y="${(Y(v)+3).toFixed(1)}" text-anchor="end">${won(v)}</text>`).join('');
   const xt = [0, Math.round(HLAST/2), HLAST].filter((v,i,s)=>s.indexOf(v)===i).map(i=>`<text class="ax" x="${X(i).toFixed(1)}" y="${H-6}" text-anchor="${i===0?'start':i===HLAST?'end':'middle'}">${md(HD[i])}</text>`).join('');
   const lowDays = L.a.map((v,i)=>v===mn?md(HD[i]):null).filter(Boolean);
   return head + `<div class="hist" data-hist="${p.r}" data-w="${W}"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(p.short)} 판매가 변동, 최저 ${won(mn)}, 최고 ${won(mx)}">${grid}${xt}<path d="${path}" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linejoin="round"/>${dots}<line class="xh" x1="0" x2="0" y1="${t}" y2="${H-b}" stroke="var(--muted)" visibility="hidden"/><rect x="${l}" y="0" width="${W-l-r}" height="${H}" fill="transparent"/></svg><div class="tip" hidden></div></div>
@@ -708,7 +708,7 @@ function histHTML(p){
 function histHover(e){
   const box = e.target.closest('.hist'); if(!box) return;
   const p = P.find(x=>x.r===+box.dataset.hist), L = lowInfo(p), svg = box.querySelector('svg'), m = svg.getScreenCTM(); if(!m) return;
-  const q = new DOMPoint(e.clientX, e.clientY).matrixTransform(m.inverse()), W = +box.dataset.w, l = 46, r = 12;
+  const q = new DOMPoint(e.clientX, e.clientY).matrixTransform(m.inverse()), W = +box.dataset.w, l = 58, r = 12;
   let i = Math.round((q.x-l)/(W-l-r)*HLAST); i = Math.max(0, Math.min(HLAST, i));
   const x = l + (HLAST ? i/HLAST : 0)*(W-l-r), xh = svg.querySelector('.xh'), tip = box.querySelector('.tip');
   xh.setAttribute('x1', x); xh.setAttribute('x2', x); xh.setAttribute('visibility', 'visible');
