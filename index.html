@@ -552,7 +552,6 @@ footer{margin-top:24px;font-size:12px;color:var(--muted)}
         <div class="sortbar">
           <div class="sorts" id="q-sort" role="group" aria-label="정렬">
             <button class="sort" type="button" data-sort="r" aria-pressed="true">쿠팡 랭킹순</button>
-            <button class="sort" type="button" data-sort="p20" aria-pressed="false">20g당 낮은가격순</button>
             <button class="sort" type="button" data-sort="pct" aria-pressed="false">단백질 함량 높은순</button>
             <button class="sort" type="button" data-sort="taste" aria-pressed="false">맛있어요순</button>
             <button class="sort more-s" type="button" data-sort="scoop" aria-pressed="false">1스쿱당 낮은가격순</button>
@@ -1525,7 +1524,7 @@ function renderCatalog(){
   if(q) conds.push({lab:`검색어 '${F.q.trim()}'`, t:p=>[p.n,p.ing,p.mk,p.ingFull,p.flavText].join(' ').toLowerCase().includes(q), off:()=>{F.q=''; $('#q-search').value='';}});
   let rows = P.filter(p=>conds.every(c=>c.t(p)));
   const S = F.sort, nullLast = (a,b,f)=> (a==null)-(b==null) || f();
-  const CMP_S = {r:(a,b)=>a.r-b.r, p20:(a,b)=>nullLast(a.p20,b.p20,()=>a.p20-b.p20), pct:(a,b)=>nullLast(a.pct,b.pct,()=>b.pct-a.pct),
+  const CMP_S = {r:(a,b)=>a.r-b.r, pct:(a,b)=>nullLast(a.pct,b.pct,()=>b.pct-a.pct),
     taste:(a,b)=>nullLast(a.tb,b.tb,()=>b.tb-a.tb), price:(a,b)=>a.price-b.price, scoop:(a,b)=>nullLast(a.perServ,b.perServ,()=>a.perServ-b.perServ)};
   if(S.length===1) rows.sort(CMP_S[S[0]]);
   else {  /* 여러 기준: 기준마다 순위(같으면 같은 순위, 값 없으면 꼴찌)를 매겨 평균이 낮은 순, 같으면 쿠팡 랭킹순 */
