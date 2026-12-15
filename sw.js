@@ -5,7 +5,11 @@ self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
 self.addEventListener('fetch', e => {
   const r = e.request;
   if (r.method !== 'GET' || new URL(r.url).origin !== self.location.origin) return;
-  e.respondWith(fetch(r, {cache: 'no-cache'}).catch(() => fetch(r)));
+  /* 인터넷이 끊기면 마지막으로 받은 사이트 파일을 보여줌 (앱 오프라인 화면, 2026-12-15) */
+  e.respondWith(fetch(r, {cache: 'no-cache'}).then(res => {
+    if (res.ok) { const c = res.clone(); caches.open('hg-v1').then(k => k.put(r, c)); }
+    return res;
+  }).catch(() => caches.match(r, {ignoreSearch: true}).then(m => m || (r.mode === 'navigate' ? caches.match('./', {ignoreSearch: true}) : undefined)).then(m => m || Response.error())));
 });
 self.addEventListener('push', e => {
   let d = {};
