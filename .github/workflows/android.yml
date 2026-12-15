@@ -1,0 +1,33 @@
+# 헬과장 안드로이드 앱(TWA) 빌드: 수동 실행 → 서명 안 된 .aab 를 아티팩트로 올림 (서명은 업로드 키로 따로)
+name: 안드로이드 앱 빌드
+on:
+  workflow_dispatch:
+    inputs:
+      version_code: {description: '버전 코드(올릴 때마다 1씩 증가)', required: true, default: '1'}
+      version_name: {description: '버전 이름', required: true, default: '1.0.0'}
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: {distribution: temurin, java-version: '17'}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - name: TWA 프로젝트 만들기
+        working-directory: .github/android
+        env: {VC: '${{ inputs.version_code }}', VN: '${{ inputs.version_name }}'}
+        run: |
+          npm i --no-save @bubblewrap/core@1.28.1
+          node gen.js https://proteinfit.github.io/ ../../manifest.webmanifest
+      - name: .aab 빌드 (서명 전)
+        working-directory: .github/android/out
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon bundleRelease
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hellgwajang-aab-${{ inputs.version_code }}
+          path: .github/android/out/app/build/outputs/bundle/release/*.aab
