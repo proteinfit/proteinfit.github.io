@@ -910,15 +910,15 @@ function share99(p){
   return rest.every(v=>v!=null) && rest.reduce((a,b)=>a+b,0)<=1;           /* 나머지 원료가 모두 % 표기되고 합이 1% 이하 */
 }
 /* ---------- 단백질 원료 유형 (조사 명세 5-6): 원재료 전체에서 단백질 원료만 찾아 동물성·식물성·복합으로 나눔 ---------- */
-const PT = [['WPH',/가수분해\s*(분리)?\s*유청|hydrolyz\w*\s+whey|\bWPH\b/i,'a'],['WPI',/분리\s*유청|\bWPI\b|whey\s+protein\s+isolate/i,'a'],['WPC',/농축\s*유청|\bWPC\b|whey\s+protein\s+concentrate|유청단백농축|ホエイたんぱく濃縮/i,'a'],
+const PT = [['WPH',/가수분해\s*(분리)?\s*유청|hydrolyz\w*\s+whey|\bWPH\b/i,'a'],['WPI',/분리\s*유청|\bWPI\b|whey\s+(protein\s+)?isolate/i,'a'],['WPC',/농축\s*유청|\bWPC\b|whey\s+(protein\s+)?concentrate|유청단백농축|ホエイたんぱく濃縮/i,'a'],
   ['MPI',/분리\s*우?유단백|\bMPI\b|milk\s+protein\s+isolate/i,'a'],['MPC',/농축\s*우유단백|\bMPC\b|milk\s+protein\s+concentrate/i,'a'],['카제인',/카[제세]인|casein|カゼイン/i,'a'],
   ['산양유단백',/산양유/,'a'],['난백',/난백|egg\s*white|卵白/i,'a'],['유청',/유청\s*단백|whey|ホエイ/i,'a'],['우유단백',/우유\s*단백|유단백|milk\s+protein|乳(蛋白|たんぱく|タンパク)/i,'a'],
-  ['ISP',/대두\s*단백|분리\s*대두|\bISP\b|soy\s+protein|大豆(蛋白|たんぱく|タンパク)/i,'p'],['PPI',/완두\s*단백|\bPPI\b|pea\s+protein|えんどう(豆)?(蛋白|たんぱく|タンパク)/i,'p'],['쌀단백질',/쌀\s*단백|현미\s*단백|rice\s+protein/i,'p'],['밀단백',/밀\s*단백|wheat\s+protein/i,'p']];
+  ['ISP',/대두\s*단백|분리\s*대두|\bISP\b|soy\s+protein|大豆(蛋白|たんぱく|タンパク)/i,'p'],['PPI',/완두\s*단백|\bPPI\b|pea\s+protein|(えんどう|エンドウ)(豆)?(蛋白|たんぱく|タンパク)/i,'p'],['쌀단백질',/쌀\s*단백|현미\s*단백|rice\s+protein/i,'p'],['밀단백',/밀\s*단백|wheat\s+protein/i,'p']];
 const PT_FIRST = [['유청',/유청분말/,'a'],['우유단백',/탈지분유|전지분유/,'a']];  /* 1순위일 때만 셈 */
 const NOT_PROT = /^(혼합)?(탈지분유|전지분유|유청분말)$|레시틴|lecithin/i;  /* 단백질 원료로 세지 않음 (1순위 제외) */
 const BLEND_HEAD = /프로틴|단백|protein|블렌드|블랜드|컴플렉스|콤플렉스|매트릭스|blend|matrix|complex/i;
 const ptOf = (t, first) => { const h = headOf(t).trim(); if(!first && NOT_PROT.test(h)) return null; return PT.find(([,rx])=>rx.test(t)) || (first && PT_FIRST.find(([,rx])=>rx.test(h))) || null; };
-const toks = s => s.split(/[,，、()[\]{}（）［］]/).map(x=>x.trim()).filter(Boolean);
+const toks = s => s.split(/[,，、()[\]{}（）［］·]|\s+and\s+|\s*&\s*|\s+및\s+/i).map(x=>x.trim()).filter(Boolean);
 function protTypes(p){
   const raw = p.ingFull || p.ing || '';  /* 원재료 전체가 없으면 '단백질 종류'(원재료 앞 3개) */
   if(!raw || /^확인 불가/.test(raw)) return null;
@@ -928,7 +928,8 @@ function protTypes(p){
   if(d!==0) toks(src).forEach((u,i)=>{ const x = ptOf(u, i===0); if(x) found.push(x); });  /* 괄호가 맞지 않으면 낱말 단위로 찾음 */
   else topItems(src).forEach((t,i)=>{
     const head = headOf(t), inner = t.slice(head.length);
-    if(BLEND_HEAD.test(head) && !/크리머|creamer|크림/i.test(head) && toks(inner).some(u=>ptOf(u))){ toks(inner).forEach(u=>{ const x = ptOf(u); if(x) found.push(x); }); return; }  /* 단백질 블렌드는 괄호 안 단백 원료를 셈 */
+    const hx = ptOf(head, i===0);
+    if(BLEND_HEAD.test(head) && !/크리머|creamer|크림/i.test(head) && toks(inner).some(u=>{ const y = ptOf(u); return y && (!hx || (!['유청','우유단백'].includes(y[0]) && !['MPC','MPI'].includes(hx[0]))); })){  /* 이름이 구체적 원료(분리유청단백 등)인데 괄호 안엔 일반 '유청'만 있으면 풀지 않음 (12/15) */ toks(inner).forEach(u=>{ const x = ptOf(u); if(x) found.push(x); }); return; }  /* 단백질 블렌드는 괄호 안 단백 원료를 셈 */
     const x = ptOf(head, i===0);
     if(x){ const y = ptOf(t, i===0); found.push(y && y[2]===x[2] && ['유청','우유단백'].includes(x[0]) ? y : x); }  /* 괄호 안 유형 표기(WPC 등)가 있으면 그것을 씀 */
   });
@@ -1454,17 +1455,20 @@ function renderResults(){
 /* ---------- catalog ---------- */
 const F = {cat:'all', src:'all', flags:[], q:'', sort:['r']};  /* 정렬 기준 여러 개 선택 가능 (2026-11-27) */
 const CATS = [['all','전체'],['단백질 보충제','단백질 보충제'],['게이너','게이너'],['식사대용','식사대용']];
-/* 주원료 필터 (2026-11-03): 원재료에서 처음 나오는 단백질 원료 기준. 복합 = 동물성+식물성(유청·MPC가 먼저면 복합(그 원료), 대두가 먼저면 복합(대두), 그 밖의 동물성이 먼저면 그 원료 칸) */
-const SRC_ORDER = ['복합(대두)','복합(WPC)','복합(WPI)','복합(MPC)','유청(WPI)','유청(WPC)','우유단백','카제인','산양유','대두','완두·현미 등','기타'];
+/* 주원료 필터 (2026-11-03): 원재료에서 처음 나오는 단백질 원료 기준. 복합 = 동물성+식물성 또는 동물성 2종 이상(12/15)(유청·MPC가 먼저면 복합(그 원료), 대두가 먼저면 복합(대두), 그 밖의 동물성이 먼저면 그 원료 칸) */
+const SRC_ORDER = ['복합(대두)','복합(WPC)','복합(WPI)','복합(MPC)','복합(MPI)','복합(우유단백)','복합(카제인)','복합(산양유)','복합(난백)','복합(완두)','유청(WPI)','유청(WPC)','우유단백','카제인','산양유','대두','완두·현미 등','기타'];
 const SRC_A = {WPI:'유청(WPI)',WPH:'유청(WPI)',WPC:'유청(WPC)','유청':'유청(WPC)',MPC:'우유단백',MPI:'우유단백','우유단백':'우유단백','카제인':'카제인','산양유단백':'산양유'};
-const SRC_MIX = {WPI:'WPI',WPH:'WPI',WPC:'WPC','유청':'WPC',MPC:'MPC'};
+const SRC_MIX = {WPI:'WPI',WPH:'WPI',WPC:'WPC','유청':'WPC',MPC:'MPC',MPI:'MPI','우유단백':'우유단백','카제인':'카제인','산양유단백':'산양유','난백':'난백',PPI:'완두'};
+const SRC_AG = {WPI:'WPI',WPH:'WPI',WPC:'WPC','유청':'유청',MPC:'우유',MPI:'우유','우유단백':'우유','카제인':'카제인','산양유단백':'산양유','난백':'난백'};  /* 동물성 원료 종류 (같은 값이면 1종) */
 function srcGroup(p){
   if(!p.ptype) return SRC_ORDER.includes(p.src) ? p.src : '기타';
   const f = p.ptype.names[0];
-  if(p.ptype.kind==='복합'){
+  /* 2026-12-15 CHOI: 동물성 원료가 2종 이상(WPC·WPI·우유단백·카제인·산양유·난백 중) 섞여도 복합, 라벨에 먼저 적힌 원료 표기 */
+  const ag = new Set(p.ptype.names.map(n=>SRC_AG[n]).filter(Boolean));
+  if(ag.has('WPI') || ag.has('WPC')) ag.delete('유청');  /* 종류 안 적힌 '유청'은 WPI·WPC와 따로 세지 않음 */
+  if(p.ptype.kind==='복합' || ag.size>1){
     if(f==='ISP') return '복합(대두)';
-    if(SRC_MIX[f]) return `복합(${SRC_MIX[f]})`;
-    return SRC_A[f] || '기타';
+    return SRC_MIX[f] ? `복합(${SRC_MIX[f]})` : '기타';
   }
   if(p.ptype.kind==='식물성') return f==='ISP' ? '대두' : '완두·현미 등';
   return SRC_A[f] || '기타';
@@ -1493,7 +1497,7 @@ P.forEach(p=>{ p.srcG = srcGroup(p); });
 const srcF = p => p.srcG;
 const SRCS = [['all','전체']].concat(SRC_ORDER.filter(s=>P.some(p=>p.srcG===s)).map(s=>[s,s]));
 /* 원료 대분류 (2026-12-03 필터 재기획): 먼저 동물성·식물성·복합을 고르고, 고른 묶음 안의 세부 원료를 펼쳐 고름 */
-const SRC_BIG = {'동물성':['유청(WPI)','유청(WPC)','우유단백','카제인','산양유'], '식물성':['대두','완두·현미 등'], '복합':['복합(대두)','복합(WPC)','복합(WPI)','복합(MPC)']};
+const SRC_BIG = {'동물성':['유청(WPI)','유청(WPC)','우유단백','카제인','산양유'], '식물성':['대두','완두·현미 등'], '복합':['복합(대두)','복합(WPC)','복합(WPI)','복합(MPC)','복합(MPI)','복합(우유단백)','복합(카제인)','복합(산양유)','복합(난백)','복합(완두)']};
 const bigOf = g => Object.keys(SRC_BIG).find(k=>SRC_BIG[k].includes(g)) || g;
 const srcMatch = p => F.src==='all' || srcF(p)===F.src || (SRC_BIG[F.src] && bigOf(srcF(p))===F.src);
 SRCS.push(...Object.keys(SRC_BIG).map(k=>[k,k]));  /* '조건 풀면' 안내 이름용 */
