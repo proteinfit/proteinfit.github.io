@@ -235,6 +235,20 @@ section[role=tabpanel]{padding-top:14px}
 #pushdlg .home ol{margin:6px 0 0;padding-left:20px;line-height:1.7}
 #pushdlg .home .shr{display:inline-block;vertical-align:-3px;width:16px;height:16px;border:1px solid currentColor;border-radius:3px;padding:1px}
 .facts{border-top:1px solid var(--line)}
+.optl{display:block;font-size:12px;color:var(--muted)}
+.optl b{color:var(--accent);font-weight:600}
+.opts{display:grid;gap:6px;margin:6px 0 4px}
+.opt{display:grid;grid-template-columns:1fr auto auto auto;align-items:center;gap:12px;padding:8px 10px;border:1px solid var(--line);border-radius:6px;color:var(--ink);text-decoration:none;font-size:13px;background:var(--panel)}
+.opt:hover,.opt.best{border-color:var(--accent)}
+.opt.so{opacity:.5}
+.opt .of{font-weight:600}
+.opt i{font-style:normal;font-size:11px;font-weight:600;margin-left:6px;padding:1px 5px;border-radius:3px;border:1px solid var(--rule);color:var(--muted);white-space:nowrap}
+.opt i.ob{border-color:var(--accent);color:var(--accent)}
+.opt .os{color:var(--muted);white-space:nowrap}
+.opt .op{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.opt .op small{display:block;font-size:11px;color:var(--muted);font-weight:500}
+.opt .od{font-size:11px;color:var(--muted);white-space:nowrap}
+@media (max-width:640px){.opt{grid-template-columns:1fr auto;gap:2px 10px}.opt .of{grid-column:1;grid-row:1}.opt .os{grid-column:1;grid-row:2}.opt .op{grid-column:2;grid-row:1/3}.opt .od{display:none}}
 .facts .row{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-bottom:1px solid var(--line);font-size:13px}
 .facts .row>span:first-child{flex:none;white-space:nowrap;color:var(--muted)}
 .facts .row b{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -1352,7 +1366,7 @@ function itemRow(p, lead, note){
     <span class="price">${p.price==null?'가격 확인 불가':Math.round(p.price).toLocaleString('ko-KR')+'<small>원</small>'+(p.servings?`<span class="sv">${p.servings}회분</span>`:'')}</span>
     <span class="unit">${p.perServ!=null||p.sp!=null?`<span class="nw">1회 <b class="sc">${p.perServ!=null?won(p.perServ):'가격 확인 불가'}</b></span> <span class="nw">(단백질 <b class="pg">${p.sp!=null?p.sp+'g':'확인 불가'}</b>)</span>`:'1회 정보 확인 불가'}</span>
     <span class="rate">${p.rating==null?'평점 없음 ':`<b class="star1">★</b>${p.rating} `}(${p.rev.toLocaleString('ko-KR')})${p.taste!=null?` · 맛있음 ${pctS(p.taste)}`:''}</span>
-    ${cardTags(p)}${note?`<span class="why1">${note}</span>`:''}
+    ${optLine(p)}${cardTags(p)}${note?`<span class="why1">${note}</span>`:''}
   </button><div class="iacts"><button class="cmp-tg det-tg" type="button" data-detail="${p.r}">자세히</button>${cmpBtn(p,'cmp-tg')}${likeBtn(p)}</div></div>`;
 }
 function summaryHTML(pool, w, moved){
@@ -1675,6 +1689,34 @@ function qhistMain(p){
 }
 const QD = [['제3자 인증',25],['성적서 공개',20],['아미노산 조성',15],['표시 정확도',15],['중금속',10],['미생물',5],['원료 출처',5],['회수 이력 없음',5]];
 const GRADE = {A:'A · 쿠팡 판매품 라벨에서 직접 확인',B:'B · 같은 맛 해외 공식 라벨',C:'C · 다른 맛·버전 라벨 (값이 다를 수 있음)',D:'D · 핵심값 일부 확인 불가'};
+/* ---------- 맛·용량 옵션 (2026-12-14, 엑셀 '옵션' 시트 → p.opts) ---------- */
+const optKg = g => g>=1000 ? (+(g/1000).toFixed(3))+'kg' : Math.round(g)+'g';
+function optList(p){
+  if(!p.opts || p.opts.length<2) return [];
+  const L = p.opts.filter(o=>o.main || !o.so).map(o=>{ const tw = o.w ? o.w*(o.c||1) : null, price = o.main && p.price!=null ? p.price : o.price;  /* 대표 옵션은 목록 행 가격(매일 갱신) */
+    return {...o, price, size: o.w ? optKg(o.w)+(o.c>1?` × ${o.c}개`:'') : (o.c>1?`${o.c}개`:'용량 확인 불가'), p20: price && tw && p.pct ? price/(tw*p.pct)*20 : null,
+      url: o.main ? buyUrl(p) : `https://www.coupang.com/vp/products/${o.pid}?itemId=${o.it}`}; })
+    .sort((a,b)=>(a.so-b.so) || ((a.p20??1e12)-(b.p20??1e12)));
+  return L.length>1 ? L : [];
+}
+function optLine(p){
+  const L = optList(p); if(!L.length) return '';
+  const nf = new Set(L.map(o=>o.f||'')).size, nw = new Set(L.map(o=>o.w)).size, nc = L.some(o=>o.c>1);
+  const t = [nf>1?`맛 ${nf}가지`:'', nw>1?`용량 ${nw}가지`:'', nc?'묶음 구매':''].filter(Boolean).join(' · ');
+  const m = L.find(o=>o.main), b = L.find(o=>!o.so && o.p20!=null);
+  return `<span class="optl">${t}${b && !b.main && (m ? m.p20 : p.p20) && b.p20 < (m ? m.p20 : p.p20)*0.97 ? ' · <b>20g당 더 싼 옵션 있음</b>' : ''}</span>`;
+}
+function optHTML(p){
+  const L = optList(p); if(!L.length) return '';
+  const best = L.find(o=>!o.so && o.p20!=null);
+  return `<h4>맛·용량 옵션 <span class="rk">${L.length}개 · 단백질 20g당 싼 순 · 품절 옵션 제외</span></h4>
+    <div class="opts">${L.map(o=>`<a class="opt${o===best?' best':''}${o.so?' so':''}" href="${esc(o.url)}" target="_blank" rel="${o.main?buyRel(p):'noopener'}" data-optr="${o.main?'':p.r}">
+      <span class="of">${esc(o.f && o.f!=='표기 없음' ? o.f : '기본')}${o.main?'<i>지금 보는 옵션</i>':''}${o===best?'<i class="ob">20g당 최저</i>':''}</span>
+      <span class="os">${esc(o.size)}</span>
+      <span class="op"><b>${o.so?'품절':won(o.price)}</b><small>20g당 ${o.p20!=null?won(o.p20):'—'}</small></span>
+      <span class="od">${o.d?o.d.slice(5).replace('-','/')+' 기준':''} ›</span></a>`).join('')}</div>
+    <p class="cov">가격은 쿠팡 순위 목록에서 마지막으로 본 날 기준이라 지금과 다를 수 있어요. 20g당 가격은 이 제품 단백질 함량으로 계산했어요(맛에 따라 조금 다를 수 있어요).</p>`;
+}
 function openDetail(r){
   const p = P.find(x=>x.r===+r); if(!p) return;
   track('product_view', {product_name:p.n, rank:p.r});
@@ -1697,6 +1739,7 @@ function openDetail(r){
       <div class="row"><span>단백질 20g당 가격</span><b>${won(p.p20)}${rk(p.m.value)}</b></div>
       <div class="row"><span>맛있어요</span><b>${p.taste==null?'설문 없음':pctS(p.taste)}</b></div>
     </div>
+    ${optHTML(p)}
     <h4>맛·알레르기·영양 <span class="rk">${p.checked?`확인일 ${esc(p.checked)}`:'라벨 조사 전'}</span></h4>
     <div class="facts">
       <div class="row"><span>맛</span><b class="txt">${val(p.flavText)}</b></div>
@@ -1727,6 +1770,7 @@ function openDetail(r){
 }
 document.addEventListener('click', e=>{
   const a = e.target.closest('a[href]'), bp = a && P.find(x=>buyUrl(x)===a.getAttribute('href'));
+  if(!bp && a && a.dataset.optr){ const op = P.find(x=>x.r===+a.dataset.optr); if(op) track('coupang_click', {product_name:op.n, rank:op.r, affiliate:'no', place:'option', from:'button'}); }
   if(bp) track('coupang_click', {product_name:bp.n, rank:bp.r, affiliate:bp.aff?'yes':'no', place:a.closest('#detail')?'detail':a.closest('#cmp')?'compare':a.closest('#results')?'recommend':a.closest('#catalog')?'catalog':'other', from:a.classList.contains('go')?'card':'button'});
   if(e.target.closest('#push-open,#push-open2,#push-open3')){ openPush(); return; }
   if(e.target.closest('#push-x') || e.target===$('#pushdlg')){ $('#pushdlg').close(); return; }
