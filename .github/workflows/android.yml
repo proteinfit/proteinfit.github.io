@@ -8,7 +8,7 @@ on:
       version_code: {description: '버전 코드(올릴 때마다 1씩 증가)', required: true, default: '1'}
       version_name: {description: '버전 이름', required: true, default: '1.0.0'}
 permissions:
-  contents: read
+  contents: write  # 서명 전 .aab 를 비공개 초안 릴리스에 올리기 위해
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -33,3 +33,11 @@ jobs:
         with:
           name: hellgwajang-aab-${{ inputs.version_code || 1 }}
           path: .github/android/out/app/build/outputs/bundle/release/*.aab
+      - name: 초안 릴리스에 .aab 올리기 (공개 안 됨, 서명용으로 내려받기)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VC: ${{ inputs.version_code || 1 }}
+        run: |
+          T="android-build-${{ github.run_id }}"
+          cp .github/android/out/app/build/outputs/bundle/release/app-release.aab "hellgwajang-unsigned-vc${VC}.aab"
+          gh release create "$T" "hellgwajang-unsigned-vc${VC}.aab" --draft --title "안드로이드 빌드 vc${VC} (서명 전, 초안)" --notes "서명 전 aab. 업로드 키로 서명 후 Play Console에 올림." --target "${{ github.sha }}"
