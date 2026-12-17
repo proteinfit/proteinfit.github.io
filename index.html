@@ -397,6 +397,8 @@ thead .rk.na{display:block;font-size:11px;color:var(--muted);font-weight:400;mar
 .sort[aria-pressed="true"]{color:var(--accent);font-weight:800}
 .sorts:not(.open) .sort.more-s:not([aria-pressed="true"]){display:none}
 .sort.sort-more{color:var(--ink)}
+.sort-n{font-size:13px;color:var(--ink);font-weight:700;white-space:nowrap;flex:none}
+.sort-n::after{content:"";display:inline-block;width:1px;height:11px;background:var(--rule);margin:0 10px;vertical-align:-1px}
 /* 모바일 필터: [필터] 버튼 + 빠른 칩, 누르면 아래에서 올라오는 창 (2026-12-03) */
 .mbar,.fs-head,.fs-foot,.fback{display:none}
 /* 모바일 첫 화면에 상품이 보이도록 위쪽 줄이기 (2026-12-03) */
@@ -573,6 +575,7 @@ footer{margin-top:24px;font-size:12px;color:var(--muted)}
       <div>
         <div class="sortbar">
           <div class="sorts" id="q-sort" role="group" aria-label="정렬">
+            <span class="sort-n" id="q-cnt" aria-live="polite"></span>
             <button class="sort" type="button" data-sort="r" aria-pressed="true">쿠팡 랭킹순</button>
             <button class="sort" type="button" data-sort="pct" aria-pressed="false">단백질 함량 높은순</button>
             <button class="sort" type="button" data-sort="taste" aria-pressed="false">맛있어요순</button>
@@ -1567,6 +1570,7 @@ function renderCatalog(){
     rows.sort((a,b)=>rk.get(a)-rk.get(b) || a.r-b.r);
   }
   renderFilters(rows.length);
+  $('#q-cnt').textContent = `총 ${rows.length}개`;
   $('#catalog').innerHTML = (rows.length ? rows.map(p=>itemRow(p, p.r)).join('') : conds.length ? '' : `<div class="empty">조건에 맞는 제품이 없어요. 필터를 하나 풀어보세요.</div>`) + relaxHTML(rows, conds);
 }
 /* 결과가 0~2개면: 조건 하나씩 풀었을 때 개수 + 조건 하나만 빼고 맞는 제품 */
