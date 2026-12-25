@@ -260,6 +260,7 @@ section[role=tabpanel]{padding-top:14px}
 .tags{display:flex;flex-wrap:wrap;gap:4px}
 .tag{max-width:100%;overflow:hidden;text-overflow:ellipsis;font-size:11px;padding:1px 6px;border-radius:2px;border:1px solid var(--rule);color:var(--muted);white-space:nowrap;line-height:1.5;font-weight:500}
 .tag.good{border-color:var(--good);color:var(--good)}
+.tag.leu{border-color:var(--accent);color:var(--accent)}
 .tag.muted{border-style:dashed}
 .tag.warn{border-color:var(--warn);color:var(--warn);background:var(--warn-soft)}
 .tag.note{border-color:var(--warn);color:var(--warn)}
@@ -1310,6 +1311,7 @@ function tagsHTML(p){
   if(p.nopost) t.push(`<span class="tag note" title="${esc(p.nopost)}">영양정보 미게시</span>`);
   else if(p.unchk) t.push(`<span class="tag muted">라벨 미검사</span>`);
   if(p.lblx) t.push(`<span class="tag muted" title="${esc(p.lblx)}">라벨 표기 문제</span>`);
+  if(p.leu) t.push(leuTag(p));
   p.addWarn.forEach(k=>t.push(`<span class="tag warn">${ADDN[k]} 첨가</span>`));
   p.addInfo.forEach(k=>t.push(`<span class="tag muted">${ADDN[k]} 소량</span>`));
   return `<div class="tags">${t.join('')}</div>`;
@@ -1344,10 +1346,13 @@ function card(x,i){
   </article>`;
 }
 /* 목록 카드 태그 (2026-12-03 단순화): 주원료 + 가장 중요한 것 하나(경고 먼저, 없으면 좋은 점). 나머지는 상세창 */
+/* 류신 라벨: 라벨·제품 상세에서 1회 류신 양이 확인된 상품만 (p.leu = mg) */
+const leuG = p => (Math.round(p.leu/100)/10).toFixed(1)+'g';
+const leuTag = p => p.leu ? `<span class="tag leu" title="1회${p.ss?' '+p.ss+'g':''} 기준 류신 ${Math.round(p.leu).toLocaleString('ko-KR')}mg (라벨 표기)">류신 ${leuG(p)}</span>` : '';
 function cardTags(p){
   const x = p.mix ? ['warn','제품명 과장'] : p.addWarn.length ? ['warn', ADDN[p.addWarn[0]]+' 첨가'] : p.nopost ? ['note','영양정보 미게시']
     : p.cert3 ? ['good', '🏅 '+p.certB+' 인증'] : p.lacfree==='있음' ? ['good','락토프리 표기'] : p.milk==='없음' ? ['good','우유 없음'] : null;
-  return x ? `<div class="tags"><span class="tag ${x[0]}">${esc(x[1])}</span></div>` : '';  /* 주원료는 사진 안 라벨로 */
+  return x || p.leu ? `<div class="tags">${x?`<span class="tag ${x[0]}">${esc(x[1])}</span>`:''}${leuTag(p)}</div>` : '';  /* 주원료는 사진 안 라벨로 */
 }
 /* 사진 안 맛 라벨: 한글 맛 이름(괄호·'맛' 뺌), 영어만 있으면 맛 분류, 표기 없으면 생략 */
 function flavLab(p){
@@ -1638,6 +1643,7 @@ function renderCmp(){
     ['총량', p=>null, (v,p)=>esc(sizeTxt(p)), null],
     ['단백질 20g당', p=>p.p20, won, true],
     ['단백질 함량', p=>p.pct, pctS, false],
+    ['1회 류신', p=>null, (v,p)=>p.leu?`${leuG(p)} <span class="rk">${Math.round(p.leu).toLocaleString('ko-KR')}mg</span>`:'<span class="rk na">라벨에 없음</span>', null],
     ['1회 단백질', p=>p.sp, (v,p)=>v==null?val(null):`${v}g / ${p.ss??'—'}g`, null],
     ['맛있어요', p=>p.tb, (v,p)=>p.taste==null?'설문 없음':`${pctS(p.taste)} <span class="rk">리뷰 ${p.rev.toLocaleString('ko-KR')}</span>`, false],
     ['평점', p=>p.rating, v=>v==null?'—':v, null],
