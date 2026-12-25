@@ -1348,7 +1348,7 @@ function card(x,i){
 /* 목록 카드 태그 (2026-12-03 단순화): 주원료 + 가장 중요한 것 하나(경고 먼저, 없으면 좋은 점). 나머지는 상세창 */
 /* 류신 라벨: 라벨·제품 상세에서 1회 류신 양이 확인된 상품만 (p.leu = mg) */
 const leuG = p => (Math.round(p.leu/100)/10).toFixed(1)+'g';
-const leuTag = p => p.leu ? `<span class="tag leu" title="1회${p.ss?' '+p.ss+'g':''} 기준 류신 ${Math.round(p.leu).toLocaleString('ko-KR')}mg (라벨 표기)">류신 ${leuG(p)}</span>` : '';
+const leuTag = p => p.leu ? `<span class="tag leu" title="1회${p.ss?' '+p.ss+'g':''} 기준 류신 ${Math.round(p.leu).toLocaleString('ko-KR')}mg (${/환산/.test(p.leuS||'')?'라벨 수치에서 환산':'라벨 표기'})">류신 ${leuG(p)}</span>` : '';
 function cardTags(p){
   const x = p.mix ? ['warn','제품명 과장'] : p.addWarn.length ? ['warn', ADDN[p.addWarn[0]]+' 첨가'] : p.nopost ? ['note','영양정보 미게시']
     : p.cert3 ? ['good', '🏅 '+p.certB+' 인증'] : p.lacfree==='있음' ? ['good','락토프리 표기'] : p.milk==='없음' ? ['good','우유 없음'] : null;
