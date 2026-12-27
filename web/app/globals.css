@@ -1,0 +1,32 @@
+:root{color-scheme:dark;--bg:#0D0B0A;--panel:#181513;--line:#2E2925;--ink:#F2EFEC;--muted:#A49D96;--accent:#D6A85C;--price:#F2C47A;--warn:#F2AA4C;--good:#5FD08A;--thumb:#221E1B}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 "Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",-apple-system,BlinkMacSystemFont,sans-serif}
+a{color:var(--accent)}
+main{max-width:760px;margin:0 auto;padding:16px}
+.top{border-bottom:1px solid var(--line);padding:12px 16px}
+.brand{color:var(--accent);font-weight:800;font-size:18px;text-decoration:none}
+.brand small{color:var(--muted);font-weight:400;font-size:13px;margin-left:6px}
+footer{max-width:760px;margin:32px auto;padding:16px;color:var(--muted);font-size:12px;border-top:1px solid var(--line)}
+.crumb{font-size:13px;color:var(--muted)}
+.dt-top{display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap}
+.dt-top .ph{width:160px;height:160px;border-radius:12px;background:var(--thumb);object-fit:contain;flex:none}
+.dt-top .info{flex:1;min-width:240px}
+h1{font-size:20px;line-height:1.4;margin:4px 0 6px}
+h2{font-size:16px;margin:28px 0 8px;color:var(--accent)}
+.sub{color:var(--muted);font-size:13px}
+.price{font-size:24px;font-weight:800;color:var(--price);margin:8px 0 2px}
+.unit{color:var(--muted);font-size:13px}
+.sold{display:inline-block;background:#3a1d1d;color:#ff9b9b;border-radius:6px;padding:0 8px;font-size:12px;margin-left:6px}
+.tags span{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:0 10px;margin:6px 6px 0 0;font-size:12px;color:var(--muted)}
+.btn{display:inline-block;margin:12px 8px 0 0;padding:10px 18px;border-radius:10px;font-weight:800;text-decoration:none;border:1px solid var(--line);color:var(--ink)}
+.btn.pri{background:linear-gradient(90deg,#A57A36,#D9AD62);color:#1A140E;border:0}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);font-weight:400;width:42%}
+td.n,th.n{text-align:right}
+.na{color:var(--muted)}
+.warn{color:var(--warn)}
+.cov{color:var(--muted);font-size:12px}
+ul.plist{list-style:none;padding:0;margin:0}
+ul.plist li{border-bottom:1px solid var(--line);padding:10px 0;display:flex;gap:10px;justify-content:space-between}
+ul.plist .pr{color:var(--price);white-space:nowrap}

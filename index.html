@@ -9,7 +9,7 @@ window.dataLayer = window.dataLayer || []; function gtag(){ dataLayer.push(argum
     window.PF_ME = localStorage.getItem('pf_me')==='1';
   }catch(e){}
   if(window.PF_ME){ document.addEventListener('DOMContentLoaded', function(){ var b = document.createElement('div'); b.textContent = '관리자 · 분석 제외'; b.title = '이 브라우저는 GA4·Clarity에 집계되지 않아요. 해제: 주소 뒤에 ?me=0'; b.style.cssText = 'position:fixed;left:8px;bottom:calc(8px + env(safe-area-inset-bottom,0px));z-index:9999;font:11px/1.6 sans-serif;padding:1px 8px;border-radius:10px;background:rgba(0,0,0,.65);color:#d4af37;border:1px solid #d4af3766;pointer-events:none'; document.body.appendChild(b); }); return; }
-  if(location.hostname !== 'proteinfit.github.io') return;
+  if(location.hostname !== 'proteinfit.github.io' && !/\.vercel\.app$/.test(location.hostname)) return;  /* Vercel 주소(2026-12-27)도 집계 */
   var s = document.createElement('script'); s.async = true; s.src = 'https://www.googletagmanager.com/gtag/js?id=' + GA; document.head.appendChild(s);
   gtag('js', new Date()); gtag('config', GA);
   if(CL.indexOf('__') !== 0) (function(c,l,a,r,i,t,y){ c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)}; t=l.createElement(r); t.async=1; t.src='https://www.clarity.ms/tag/'+i; y=l.getElementsByTagName(r)[0]; y.parentNode.insertBefore(t,y); })(window, document, 'clarity', 'script', CL);
@@ -1777,7 +1777,18 @@ function openDetail(r){
     ${p.memo?`<h4>조사 메모</h4><p>${esc(p.memo)}</p>`:''}
     <div class="acts" style="margin-top:16px">${buyUrl(p)?`<a class="btn pri" href="${esc(buyUrl(p))}" target="_blank" rel="${buyRel(p)}">쿠팡에서 보기</a>`:''}${cmpBtn(p,'btn cmp-b')}</div>`;
   const d = $('#detail'); if(!d.open) d.showModal();
+  detUrl(p.r);
 }
+/* 제품 상세 주소 (2026-12-27, Vercel): 팝업을 열면 주소창을 /products/번호 로 바꿔 공유·새로고침 시 제품 페이지가 열리게. 뒤로가기 = 팝업 닫기 */
+const DET_PAGES = /\.vercel\.app$/.test(location.hostname);
+let DET_PUSHED = false;
+function detUrl(r){
+  if(!DET_PAGES) return;
+  try{ const u = '/products/'+r+location.search;
+    if(DET_PUSHED) history.replaceState({det:r}, '', u); else { history.pushState({det:r}, '', u); DET_PUSHED = true; } }catch(e){}
+}
+$('#detail').addEventListener('close', ()=>{ if(DET_PUSHED){ DET_PUSHED = false; history.back(); } });
+addEventListener('popstate', ()=>{ if(DET_PUSHED){ DET_PUSHED = false; $('#detail').close(); } });
 document.addEventListener('click', e=>{
   const a = e.target.closest('a[href]'), bp = a && P.find(x=>buyUrl(x)===a.getAttribute('href'));
   if(!bp && a && a.dataset.optr){ const op = P.find(x=>x.r===+a.dataset.optr); if(op) track('coupang_click', {product_name:op.n, rank:op.r, affiliate:'no', place:'option', from:'button'}); }
