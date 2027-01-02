@@ -1035,7 +1035,7 @@ const R_ING2 = (()=>{ const vals = P.map(p=>p.ingN).filter(v=>v!=null).sort((a,b
 const to5 = v => v==null ? null : Math.round((1+4*v)*10)/10;
 const clamp5 = v => Math.max(1, Math.min(5, v));
 function hexStats(p, pref, full){
-  const lac = p.milk==='없음' || p.milk==='같은 시설' ? 5 : p.lacfree==='있음' || (p.src==='유청(WPI)' && p.main99) ? 4 : p.src==='유청(WPI)' ? 3 : p.milk==='있음' ? 2 : null;
+  const lac = p.milk==='없음' || p.milk==='같은 시설' ? 5 : p.lacfree==='있음' || (p.src==='유청(WPI)' && (p.main99 || lacPure(p))) ? 4 : p.src==='유청(WPI)' ? 3 : p.milk==='있음' ? 2 : null;
   let add = to5(R_ING2(p.ingN)); if(add!=null){ if(p.ingFull && SWEET_RX.test(p.ingFull)) add -= 1; add -= p.addWarn.length; add = clamp5(Math.round(add*10)/10); }
   const f = pref || (p.ptype ? p.ptype.first : 'a');  /* 원하는 원료 쪽(맞춤 추천에서 동물성·식물성을 고른 경우) 또는 제품의 첫 단백 원료 쪽 */
   const kindLab = f==='p' ? '식물성 함유' : '동물성 함유';
