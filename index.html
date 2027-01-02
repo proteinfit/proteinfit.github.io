@@ -528,12 +528,17 @@ footer{margin-top:24px;font-size:12px;color:var(--muted)}
 .ch-prog{height:14px;background:var(--bg);border:1px solid var(--rule);border-radius:999px;overflow:hidden;margin:8px 0 4px}
 .ch-prog i{display:block;height:100%;background:linear-gradient(90deg,var(--cta1),var(--cta2));transition:width .25s}
 .ch-today{font-size:15px}.ch-today b{font-size:24px;color:var(--price)}
+.ch-types{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.ch-hint{font-size:12.5px;color:var(--muted);margin:6px 0 0}
 .ch-ok{color:var(--good);font-weight:700}
-.ch-grid{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:6px}
-@media (max-width:640px){.ch-grid{grid-template-columns:repeat(6,minmax(0,1fr))}}
-.ch-d{aspect-ratio:1/1;border-radius:10px;border:1px dashed var(--rule);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:12px;color:var(--muted)}
+.ch-wk{display:grid;grid-template-columns:64px repeat(7,minmax(0,1fr));gap:6px;align-items:center;margin-bottom:6px}
+.ch-wk .wl{font-size:12.5px;color:var(--muted);line-height:1.3}.ch-wk .wl b{display:block;font-size:14px;color:var(--ink)}.ch-wk .wl.ok b{color:var(--good)}
+@media (max-width:640px){.ch-wk{grid-template-columns:52px repeat(7,minmax(0,1fr));gap:4px}}
+.ch-d{font:inherit;aspect-ratio:1/1;background:none;padding:0;cursor:default;border-radius:10px;border:1px dashed var(--rule);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:12px;color:var(--muted)}
 .ch-d.on{border:1px solid var(--accent);background:var(--accent-soft);color:var(--price)}
 .ch-d.on::after{content:"💪";font-size:18px;line-height:1}
+button.ch-d{cursor:pointer}
+@media (max-width:640px){.ch-d{font-size:10.5px;border-radius:8px}.ch-d.on::after{font-size:15px}}
 .ch-d.miss{opacity:.45}
 .ch-d.now{border:2px solid var(--price);color:var(--ink)}
 .ch-links{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;max-width:720px}
@@ -594,7 +599,7 @@ footer{margin-top:24px;font-size:12px;color:var(--muted)}
 
 
   <section id="view-all" role="tabpanel" aria-labelledby="tab-all">
-    <button class="chbar" type="button" id="ch-banner"><span class="ch-ic" aria-hidden="true">🔥</span><span class="ch-t"><b id="chb-t">30일 단백질 챌린지</b><span id="chb-s">내 몸무게로 하루 단백질 목표를 정하고, 채운 날마다 도장을 모아요</span></span><span class="ch-go" id="chb-go">시작하기 ›</span></button>
+    <button class="chbar" type="button" id="ch-banner"><span class="ch-ic" aria-hidden="true">🔥</span><span class="ch-t"><b id="chb-t">4주 운동 챌린지</b><span id="chb-s">주 3회 운동하고 도장을 모아요. 4주 동안 매주 목표를 채워 보세요</span></span><span class="ch-go" id="chb-go">시작하기 ›</span></button>
     <div class="askrow"><button class="askbar" type="button" id="ask-go"><span><span class="ask-top">SSS 티어 보충제</span><span class="ask-row2"><img class="ask-img" src="mystery.png" alt="" aria-hidden="true"><span class="ask-r"><b>나와 궁합 1위</b> <span class="ask-sub">바로 찾아보기 ›</span></span></span></span></button>
     <div class="stier" id="stier" hidden><div class="st-head"><b>S티어 보충제</b><span title="리뷰 100개 이상이고 맛 정보가 있는 일반 단백질 보충제(게이너·식사대용·품절 제외) 중에서 골라요. 복합성·WPC·WPI는 단백질 비율·20g당 가격·맛·인기를 합친 점수 1위, 가성비는 1스쿱(1회 제공량, 단백질 15g 이상) 가격, 맛은 맛 만족도 1위예요. 매일 바뀐 가격·순위로 다시 계산해요.">리뷰 100개 이상 · 매일 다시 계산 ⓘ</span></div><div class="st-list" id="st-list"></div></div></div>
     <form class="sbar" id="sbar" role="search">
@@ -667,14 +672,14 @@ footer{margin-top:24px;font-size:12px;color:var(--muted)}
   </section>
 
   <section id="view-chal" role="tabpanel" aria-labelledby="tab-chal" hidden>
-    <h2 class="ch-h">30일 단백질 챌린지</h2>
-    <p class="ch-lead">하루 단백질 목표를 정하고 30일 동안 채워 보세요. 목표를 채운 날마다 도장이 찍혀요.</p>
+    <h2 class="ch-h">4주 운동 챌린지</h2>
+    <p class="ch-lead">일주일에 몇 번 운동할지 정하고 4주 동안 지켜 보세요. 운동한 날마다 도장이 찍히고, 주간 목표를 채우면 그 주가 달성으로 표시돼요.</p>
     <div id="ch-app"></div>
     <ul class="ch-note">
       <li>기록은 이 브라우저에만 저장돼요. 다른 기기나 브라우저에서는 보이지 않고, 서버로 보내지 않아요.</li>
-      <li>목표량: 건강 유지는 한국인 영양소 섭취기준(2020) 성인 단백질 권장섭취량(몸무게 1kg당 약 0.9g), 운동·근육은 국제스포츠영양학회(ISSN) 권고 범위 1.4~2.0g 중 1.6g을 써요. 직접 바꿀 수 있어요.</li>
-      <li>보충제만이 아니라 식사로 먹은 단백질도 함께 더해요. 1스쿱 단백질은 제품마다 달라서 상세의 1회 단백질을 확인하세요.</li>
-      <li>신장 질환이 있거나 식단 제한이 있다면 목표량을 전문가와 상의하세요.</li>
+      <li>기록을 잊은 날은 도장판의 지난 날짜를 눌러 넣거나 뺄 수 있어요.</li>
+      <li>처음이라면 주 3회, 30분 정도부터 시작해 보세요. 운동 뒤에는 단백질 보충도 함께 챙기면 좋아요.</li>
+      <li>질환이 있거나 통증이 있으면 운동 강도를 전문가와 상의하세요.</li>
     </ul>
   </section>
 
@@ -1926,73 +1931,75 @@ const RM = (()=>{
   function draw(){ if(!built) build(); CARDS.forEach(chart); }
   return {draw};
 })();
-/* ---------- 챌린지 (2027-01-02): localStorage 'ppick-chal' = {start:'YYYY-MM-DD', kg, mode, goal, log:{date:g}} ---------- */
+/* ---------- 4주 운동 챌린지 (2027-01-02): localStorage 'ppick-chal' = {start:'YYYY-MM-DD', per:주당 횟수, log:{date:[운동 종류]}} ---------- */
 const CH = (()=>{
-  const KEY = 'ppick-chal', DAYS = 30, RATE = {keep:0.9, fit:1.6};
-  let S = null, draft = {kg:'', mode:'fit'};
-  try{ const v = JSON.parse(localStorage.getItem(KEY)||'null'); if(v && v.start && v.goal) S = Object.assign({log:{}}, v); }catch(e){}
+  const KEY = 'ppick-chal', WEEKS = 4, DAYS = 28, TYPES = ['웨이트','유산소','홈트','스트레칭'];
+  let S = null, draftPer = 3;
+  try{ const v = JSON.parse(localStorage.getItem(KEY)||'null'); if(v && v.start && v.per) S = Object.assign({log:{}}, v); }catch(e){}
   const save = () => { try{ S ? localStorage.setItem(KEY, JSON.stringify(S)) : localStorage.removeItem(KEY); }catch(e){} };
   const dk = d => d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
   const today = () => dk(new Date());
   const dayOf = k => { const [y,m,d] = k.split('-').map(Number); return new Date(y, m-1, d); };
   const idx = () => Math.round((dayOf(today()) - dayOf(S.start))/864e5);   /* 0 = 첫날 */
   const keyAt = i => { const d = dayOf(S.start); d.setDate(d.getDate()+i); return dk(d); };
-  const hit = i => (S.log[keyAt(i)]||0) >= S.goal;
-  const stats = () => {
-    const n = Math.min(idx(), DAYS-1); let done = 0, run = 0;
-    for(let i=0;i<=n;i++) if(hit(i)) done++;
-    for(let i=n; i>=0; i--){ if(hit(i)) run++; else if(i===n && idx()<DAYS) continue; else break; }
-    return {n, done, run};
-  };
-  const goalOf = (kg, mode) => Math.round((+kg||0) * RATE[mode]);
+  const did = i => !!S.log[keyAt(i)];
+  const wkCount = w => { let c = 0; for(let i=w*7;i<w*7+7;i++) if(did(i)) c++; return c; };
+  const stats = () => { let days = 0, weeks = 0; for(let i=0;i<DAYS;i++) if(did(i)) days++; for(let w=0;w<WEEKS;w++) if(wkCount(w) >= S.per) weeks++; return {days, weeks}; };
+  const md = k => { const d = dayOf(k); return (d.getMonth()+1)+'/'+d.getDate(); };
   function banner(){
     const t = $('#chb-t'), sub = $('#chb-s'), go = $('#chb-go'); if(!t) return;
-    if(!S){ t.textContent = '30일 단백질 챌린지'; sub.textContent = '내 몸무게로 하루 단백질 목표를 정하고, 채운 날마다 도장을 모아요'; go.textContent = '시작하기 ›'; return; }
+    if(!S){ t.textContent = '4주 운동 챌린지'; sub.textContent = '주 3회 운동하고 도장을 모아요. 4주 동안 매주 목표를 채워 보세요'; go.textContent = '시작하기 ›'; return; }
     const i = idx(), st = stats();
-    if(i >= DAYS){ t.textContent = '30일 챌린지 완료!'; sub.textContent = '30일 중 '+st.done+'일 목표를 채웠어요'; go.textContent = '결과 보기 ›'; return; }
-    const g = S.log[today()]||0;
-    t.textContent = '챌린지 '+(i+1)+'일째 · 연속 '+st.run+'일';
-    sub.textContent = g>=S.goal ? '오늘 목표 '+S.goal+'g 달성! 도장이 찍혔어요' : '오늘 '+g+'g / 목표 '+S.goal+'g · '+(S.goal-g)+'g 남았어요';
-    go.textContent = '기록하기 ›';
+    if(i >= DAYS){ t.textContent = '4주 운동 챌린지 완료!'; sub.textContent = '4주 중 '+st.weeks+'주 목표 달성 · 운동한 날 '+st.days+'일'; go.textContent = '결과 보기 ›'; return; }
+    const w = Math.floor(i/7), c = wkCount(w);
+    t.textContent = (w+1)+'주차 · 이번 주 '+c+'/'+S.per+'회';
+    sub.textContent = did(i) ? '오늘 운동 완료! 도장이 찍혔어요' : c >= S.per ? '이번 주 목표 달성! 더 하면 보너스 도장' : '이번 주 '+(S.per-c)+'번 더 하면 목표 달성이에요';
+    go.textContent = did(i) ? '도장판 보기 ›' : '오늘 기록 ›';
   }
   function setup(){
-    const gl = goalOf(draft.kg, draft.mode);
-    return `<div class="ch-card"><h3>내 하루 목표 정하기</h3>
-      <div class="ch-row"><label for="ch-kg">몸무게</label><input class="ch-in" id="ch-kg" type="number" inputmode="decimal" min="25" max="250" placeholder="예: 70" value="${draft.kg}"> kg</div>
-      <div class="ch-row" role="group" aria-label="목적"><label>목적</label><button class="ch-pill" type="button" data-chm="keep" aria-pressed="${draft.mode==='keep'}">건강 유지 (1kg당 0.9g)</button><button class="ch-pill" type="button" data-chm="fit" aria-pressed="${draft.mode==='fit'}">운동·근육 (1kg당 1.6g)</button></div>
-      <p class="ch-goal">하루 목표 <b id="ch-gl">${gl ? gl+'g' : '–'}</b></p>
-      <button class="ch-main" type="button" id="ch-start" ${gl?'':'disabled'}>오늘부터 30일 시작</button></div>`;
+    const opts = [2,3,4,5].map(n=>`<button class="ch-pill" type="button" data-chper="${n}" aria-pressed="${draftPer===n}">주 ${n}회${n===3?' (추천)':''}</button>`).join('');
+    return `<div class="ch-card"><h3>${S && S.editing ? '주간 목표 바꾸기' : '주간 목표 정하기'}</h3>
+      <div class="ch-row" role="group" aria-label="주당 운동 횟수">${opts}</div>
+      <p class="ch-goal">4주 동안 <b>주 ${draftPer}회</b>, 모두 ${draftPer*WEEKS}번 운동해요</p>
+      <button class="ch-main" type="button" id="ch-start">${S && S.editing ? '바꾸기' : '오늘부터 4주 시작'}</button></div>`;
   }
   function board(){
-    const i = idx(), st = stats(), fin = i >= DAYS;
-    const g = S.log[today()]||0, pct = Math.min(100, Math.round(g/S.goal*100));
-    let cells = '';
-    for(let d=0; d<DAYS; d++){ const c = hit(d) ? 'on' : d < i ? 'miss' : ''; cells += `<div class="ch-d ${c}${d===i?' now':''}" title="${keyAt(d)}">${d+1}일</div>`; }
+    const i = idx(), st = stats(), fin = i >= DAYS, k = today(), tl = S.log[k] || null;
+    let rows = '';
+    for(let w=0; w<WEEKS; w++){
+      const c = wkCount(w), ok = c >= S.per;
+      let cells = '';
+      for(let d=w*7; d<w*7+7; d++){
+        const on = did(d), cls = `ch-d ${on?'on':d<i?'miss':''}${d===i?' now':''}`, lab = md(keyAt(d)), tip = on ? S.log[keyAt(d)].join('·') : '';
+        cells += d <= i ? `<button type="button" class="${cls}" data-chday="${d}" title="${keyAt(d)} ${tip}" aria-pressed="${on}">${lab}</button>` : `<div class="${cls}">${lab}</div>`;
+      }
+      rows += `<div class="ch-wk"><div class="wl${ok?' ok':''}"><b>${w+1}주차</b>${c}/${S.per}${ok?' ✓':''}</div>${cells}</div>`;
+    }
     const todayCard = fin
-      ? `<div class="ch-card"><h3>🎉 30일 챌린지를 마쳤어요</h3><p class="ch-today">30일 중 <b>${st.done}일</b> 목표를 채웠어요.</p><button class="ch-main" type="button" id="ch-again">새 챌린지 시작</button></div>`
-      : `<div class="ch-card"><h3>오늘 먹은 단백질</h3>
-        <p class="ch-today"><b>${g}g</b> / 목표 ${S.goal}g ${g>=S.goal?'<span class="ch-ok">· 달성! 💪</span>':''}</p>
-        <div class="ch-prog" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}"><i style="width:${pct}%"></i></div>
-        <div class="ch-row"><button class="ch-pill" type="button" data-chadd="20">+ 보충제 1스쿱 (20g)</button><button class="ch-pill" type="button" data-chadd="25">+ 식사 (25g)</button><button class="ch-pill" type="button" data-chadd="10">+10g</button><button class="ch-pill" type="button" data-chadd="-10">−10g</button></div></div>`;
-    return `<div class="ch-stats"><div class="ch-stat"><small>진행</small><b>${Math.min(i+1,DAYS)}</b> / ${DAYS}일</div><div class="ch-stat"><small>달성한 날</small><b>${st.done}</b>일</div><div class="ch-stat"><small>연속</small><b>${st.run}</b>일</div></div>
+      ? `<div class="ch-card"><h3>🎉 4주 운동 챌린지를 마쳤어요</h3><p class="ch-today">4주 중 <b>${st.weeks}주</b> 목표를 채웠고, <b>${st.days}일</b> 운동했어요.</p><button class="ch-main" type="button" id="ch-again">새 챌린지 시작</button></div>`
+      : `<div class="ch-card"><h3>오늘 운동했나요?</h3>
+        <div class="ch-types" role="group" aria-label="운동 종류">${TYPES.map(t=>`<button class="ch-pill" type="button" data-chtype="${t}" aria-pressed="${!!(tl && tl.includes(t))}">${t}</button>`).join('')}</div>
+        <p class="ch-hint">${tl ? '오늘 도장 완료! 💪 종류를 다시 누르면 빠져요.' : '한 운동을 누르면 오늘 도장이 찍혀요.'}</p></div>`;
+    return `<div class="ch-stats"><div class="ch-stat"><small>진행</small><b>${Math.min(Math.floor(i/7)+1,WEEKS)}</b>주차 / ${WEEKS}주</div><div class="ch-stat"><small>운동한 날</small><b>${st.days}</b>일</div><div class="ch-stat"><small>목표 채운 주</small><b>${st.weeks}</b> / ${WEEKS}주</div></div>
       ${todayCard}
-      <div class="ch-card"><h3>도장판</h3><div class="ch-grid">${cells}</div></div>
-      <div class="ch-links"><span>하루 목표 ${S.goal}g (${S.kg}kg × ${RATE[S.mode]}g)</span><button type="button" id="ch-edit">목표 바꾸기</button><button type="button" id="ch-quit">챌린지 그만두기</button></div>`;
+      <div class="ch-card"><h3>도장판</h3>${rows}</div>
+      <div class="ch-links"><span>주간 목표 주 ${S.per}회</span><button type="button" id="ch-edit">목표 바꾸기</button><button type="button" id="ch-quit">챌린지 그만두기</button></div>`;
   }
   function render(){ const a = $('#ch-app'); if(a) a.innerHTML = S && !S.editing ? board() : setup(); banner(); }
+  function mark(k, list){ const before = !!S.log[k]; if(list && list.length) S.log[k] = list; else delete S.log[k];
+    if(!before && S.log[k] && typeof track==='function') track('challenge_day_done', {day:idx()+1}); save(); render(); }
   document.addEventListener('click', e=>{
-    const m = e.target.closest('[data-chm]'); if(m){ draft.mode = m.dataset.chm; render(); return; }
-    if(e.target.closest('#ch-start')){ const gl = goalOf(draft.kg, draft.mode); if(!gl) return;
-      if(S && S.editing){ S.kg = +draft.kg; S.mode = draft.mode; S.goal = gl; delete S.editing; }
-      else { S = {start:today(), kg:+draft.kg, mode:draft.mode, goal:gl, log:{}}; if(typeof track==='function') track('challenge_start', {goal:gl, mode:draft.mode}); }
+    const pe = e.target.closest('[data-chper]'); if(pe){ draftPer = +pe.dataset.chper; render(); return; }
+    if(e.target.closest('#ch-start')){
+      if(S && S.editing){ S.per = draftPer; delete S.editing; }
+      else { S = {start:today(), per:draftPer, log:{}}; if(typeof track==='function') track('challenge_start', {per:draftPer}); }
       save(); render(); return; }
-    const ad = e.target.closest('[data-chadd]'); if(ad && S){ const k = today(), was = (S.log[k]||0) >= S.goal; S.log[k] = Math.max(0, Math.min(400, (S.log[k]||0) + (+ad.dataset.chadd))); if(!S.log[k]) delete S.log[k];
-      if(!was && (S.log[k]||0) >= S.goal && typeof track==='function') track('challenge_day_done', {day:idx()+1}); save(); render(); return; }
-    if(e.target.closest('#ch-edit')){ draft = {kg:S.kg, mode:S.mode}; S.editing = true; render(); return; }
+    const ty = e.target.closest('[data-chtype]'); if(ty && S){ const k = today(), l = (S.log[k]||[]).slice(), t = ty.dataset.chtype, j = l.indexOf(t); if(j<0) l.push(t); else l.splice(j,1); mark(k, l); return; }
+    const dy = e.target.closest('[data-chday]'); if(dy && S){ const k = keyAt(+dy.dataset.chday); mark(k, S.log[k] ? null : ['운동']); return; }
+    if(e.target.closest('#ch-edit')){ draftPer = S.per; S.editing = true; render(); return; }
     if(e.target.closest('#ch-quit')){ if(confirm('챌린지 기록을 모두 지울까요?')){ S = null; save(); render(); } return; }
-    if(e.target.closest('#ch-again')){ draft = {kg:S.kg, mode:S.mode}; S = null; save(); render(); return; }
+    if(e.target.closest('#ch-again')){ draftPer = S.per; S = null; save(); render(); return; }
   });
-  document.addEventListener('input', e=>{ if(e.target.id==='ch-kg'){ draft.kg = e.target.value; const gl = goalOf(draft.kg, draft.mode); $('#ch-gl').textContent = gl ? gl+'g' : '–'; $('#ch-start').disabled = !gl || +draft.kg < 25 || +draft.kg > 250; } });
   render();
   return {render};
 })();
