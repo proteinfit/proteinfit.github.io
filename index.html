@@ -504,6 +504,9 @@ footer{margin-top:24px;font-size:12px;color:var(--muted)}
 /* ---------- 챌린지 탭·배너 (2027-01-02) ---------- */
 .chbar{display:flex;align-items:center;gap:12px;width:100%;margin:0 0 12px;padding:12px 16px;background:linear-gradient(100deg,#1E1710,#2C2114 55%,#1E1710);border:1px solid var(--accent);border-radius:10px;color:var(--ink);text-align:left;cursor:pointer;font-size:14px}
 .chbar:hover{box-shadow:0 4px 16px rgb(var(--glow) / .25)}
+.tab .soon{font-size:11px;font-weight:800;color:var(--accent-ink);background:var(--accent);border-radius:999px;padding:1px 7px;margin-left:4px;vertical-align:1px}
+.ch-soon{display:inline-block;font-size:13px;font-weight:800;color:var(--accent-ink);background:var(--accent);border-radius:999px;padding:3px 10px;margin-left:8px;vertical-align:4px}
+.ch-pre li{margin:4px 0}
 .chbar .ch-ic{font-size:26px;line-height:1;flex:none}
 .chbar .ch-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
 .chbar .ch-t b{font-size:16px;color:var(--price)}
@@ -591,7 +594,7 @@ button.ch-d{cursor:pointer}
       <button class="tab" role="tab" id="tab-rec" aria-selected="false" aria-controls="view-rec">맞춤 추천</button>
       <button class="tab" role="tab" id="tab-like" aria-selected="false" aria-controls="view-like">♥ 찜 <span class="n-like"></span></button>
       <button class="tab" role="tab" id="tab-raw" aria-selected="false" aria-controls="view-raw">원료 시세</button>
-      <button class="tab" role="tab" id="tab-chal" aria-selected="false" aria-controls="view-chal">🔥 챌린지</button>
+      <button class="tab" role="tab" id="tab-chal" aria-selected="false" aria-controls="view-chal">🔥 챌린지 <small class="soon">Coming Soon</small></button>
     </div></div>
   </header>
 
@@ -599,7 +602,7 @@ button.ch-d{cursor:pointer}
 
 
   <section id="view-all" role="tabpanel" aria-labelledby="tab-all">
-    <button class="chbar" type="button" id="ch-banner"><span class="ch-ic" aria-hidden="true">🔥</span><span class="ch-t"><b id="chb-t">4주 운동 챌린지</b><span id="chb-s">주 3회 운동하고 도장을 모아요. 4주 동안 매주 목표를 채워 보세요</span></span><span class="ch-go" id="chb-go">시작하기 ›</span></button>
+    <button class="chbar" type="button" id="ch-banner"><span class="ch-ic" aria-hidden="true">💪</span><span class="ch-t"><b>프로틴 추천 받기</b><span>30초 질문으로 나에게 맞는 프로틴을 찾아 드려요</span></span><span class="ch-go">추천 받기 ›</span></button>
     <div class="askrow"><button class="askbar" type="button" id="ask-go"><span><span class="ask-top">SSS 티어 보충제</span><span class="ask-row2"><img class="ask-img" src="mystery.png" alt="" aria-hidden="true"><span class="ask-r"><b>나와 궁합 1위</b> <span class="ask-sub">바로 찾아보기 ›</span></span></span></span></button>
     <div class="stier" id="stier" hidden><div class="st-head"><b>S티어 보충제</b><span title="리뷰 100개 이상이고 맛 정보가 있는 일반 단백질 보충제(게이너·식사대용·품절 제외) 중에서 골라요. 복합성·WPC·WPI는 단백질 비율·20g당 가격·맛·인기를 합친 점수 1위, 가성비는 1스쿱(1회 제공량, 단백질 15g 이상) 가격, 맛은 맛 만족도 1위예요. 매일 바뀐 가격·순위로 다시 계산해요.">리뷰 100개 이상 · 매일 다시 계산 ⓘ</span></div><div class="st-list" id="st-list"></div></div></div>
     <form class="sbar" id="sbar" role="search">
@@ -672,7 +675,9 @@ button.ch-d{cursor:pointer}
   </section>
 
   <section id="view-chal" role="tabpanel" aria-labelledby="tab-chal" hidden>
-    <h2 class="ch-h">4주 운동 챌린지</h2>
+    <h2 class="ch-h">챌린지 <span class="ch-soon">Coming Soon</span></h2>
+    <div class="ch-card" id="ch-pre"><h3>🔥 4주 운동 챌린지를 준비하고 있어요</h3><ul class="ch-pre"><li>일주일에 몇 번 운동할지 목표를 정해요.</li><li>운동한 날마다 도장을 찍고, 4주 동안 매주 목표를 채워 봐요.</li></ul><p class="ch-hint">곧 열려요. 그동안 나에게 맞는 프로틴부터 찾아보세요.</p><div class="ch-row"><button class="ch-main" type="button" id="ch-pre-go">프로틴 추천 받기 ›</button></div></div>
+    <div id="ch-open" hidden>
     <p class="ch-lead">일주일에 몇 번 운동할지 정하고 4주 동안 지켜 보세요. 운동한 날마다 도장이 찍히고, 주간 목표를 채우면 그 주가 달성으로 표시돼요.</p>
     <div id="ch-app"></div>
     <ul class="ch-note">
@@ -681,6 +686,7 @@ button.ch-d{cursor:pointer}
       <li>처음이라면 주 3회, 30분 정도부터 시작해 보세요. 운동 뒤에는 단백질 보충도 함께 챙기면 좋아요.</li>
       <li>질환이 있거나 통증이 있으면 운동 강도를 전문가와 상의하세요.</li>
     </ul>
+    </div>
   </section>
 
   <details class="method box" id="method">
@@ -1932,6 +1938,7 @@ const RM = (()=>{
   return {draw};
 })();
 /* ---------- 4주 운동 챌린지 (2027-01-02): localStorage 'ppick-chal' = {start:'YYYY-MM-DD', per:주당 횟수, log:{date:[운동 종류]}} ---------- */
+const CH_OPEN = false;   /* 챌린지 열 때 true (탭의 Coming Soon 표시·예고 카드도 함께 정리) */
 const CH = (()=>{
   const KEY = 'ppick-chal', WEEKS = 4, DAYS = 28, TYPES = ['웨이트','유산소','홈트','스트레칭'];
   let S = null, draftPer = 3;
@@ -1947,6 +1954,7 @@ const CH = (()=>{
   const stats = () => { let days = 0, weeks = 0; for(let i=0;i<DAYS;i++) if(did(i)) days++; for(let w=0;w<WEEKS;w++) if(wkCount(w) >= S.per) weeks++; return {days, weeks}; };
   const md = k => { const d = dayOf(k); return (d.getMonth()+1)+'/'+d.getDate(); };
   function banner(){
+    if(!CH_OPEN) return;
     const t = $('#chb-t'), sub = $('#chb-s'), go = $('#chb-go'); if(!t) return;
     if(!S){ t.textContent = '4주 운동 챌린지'; sub.textContent = '주 3회 운동하고 도장을 모아요. 4주 동안 매주 목표를 채워 보세요'; go.textContent = '시작하기 ›'; return; }
     const i = idx(), st = stats();
@@ -1985,7 +1993,7 @@ const CH = (()=>{
       <div class="ch-card"><h3>도장판</h3>${rows}</div>
       <div class="ch-links"><span>주간 목표 주 ${S.per}회</span><button type="button" id="ch-edit">목표 바꾸기</button><button type="button" id="ch-quit">챌린지 그만두기</button></div>`;
   }
-  function render(){ const a = $('#ch-app'); if(a) a.innerHTML = S && !S.editing ? board() : setup(); banner(); }
+  function render(){ if(!CH_OPEN) return; $('#ch-pre').hidden = true; $('#ch-open').hidden = false; const a = $('#ch-app'); if(a) a.innerHTML = S && !S.editing ? board() : setup(); banner(); }
   function mark(k, list){ const before = !!S.log[k]; if(list && list.length) S.log[k] = list; else delete S.log[k];
     if(!before && S.log[k] && typeof track==='function') track('challenge_day_done', {day:idx()+1}); save(); render(); }
   document.addEventListener('click', e=>{
@@ -2014,7 +2022,8 @@ $('#tab-all').addEventListener('click', ()=>{ track('tab_view', {tab:'all'}); sh
 $('#tab-like').addEventListener('click', ()=>{ track('tab_view', {tab:'like'}); showTab('like'); });
 $('#tab-raw').addEventListener('click', ()=>{ track('tab_view', {tab:'raw'}); showTab('raw'); });
 $('#tab-chal').addEventListener('click', ()=>{ track('tab_view', {tab:'chal'}); showTab('chal'); });
-$('#ch-banner').addEventListener('click', ()=>{ track('tab_view', {tab:'chal', from:'banner'}); showTab('chal'); scrollTo({top:0}); });
+$('#ch-banner').addEventListener('click', ()=>{ track('tab_view', {tab:'rec', from:'banner'}); showTab('rec'); scrollTo({top:0}); });
+$('#ch-pre-go').addEventListener('click', ()=>{ track('tab_view', {tab:'rec', from:'chal_soon'}); showTab('rec'); scrollTo({top:0}); });
 $('#ask-go').addEventListener('click', ()=>{ track('tab_view', {tab:'rec', from:'ask'}); showTab('rec'); scrollTo({top:0}); });
 if(location.hash==='#rec') showTab('rec'); else if(location.hash==='#like') showTab('like'); else if(location.hash==='#raw') showTab('raw'); else if(location.hash==='#chal') showTab('chal');
 addEventListener('load', ()=>{  /* 원본 사진(imgs.js, 약 1.4MB)은 화면이 다 뜬 뒤 받아서 저화질 사진과 바꿈 */
